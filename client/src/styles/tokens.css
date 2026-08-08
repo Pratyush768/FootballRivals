@@ -1,0 +1,116 @@
+:root {
+  /* ── Colours ─────────────────────────────── */
+  /* Refined palette: gold and lime used to be two competing warm-yellow
+     tones fighting each other. Gold is now a cleaner amber (reserved for
+     legends/ratings/trophies) and the "lime" accent is now an emerald
+     green — same variable names as before so nothing else needs to
+     change, just what they render as. */
+  --bg:           #0a1310;
+  --surface:      #101f19;
+  --surface-2:    #14281f;
+  --surface-3:    #1a3427;
+  --border:       rgba(244, 241, 234, 0.08);
+  --border-hover: rgba(244, 241, 234, 0.16);
+
+  --gold:         #e0b24a;
+  --gold-light:   #f0c968;
+  --gold-dim:     #9c7f2e;
+  --gold-glow:    rgba(224, 178, 74, 0.20);
+
+  /* Primary accent — emerald green, used for pop, energy, CTAs */
+  --lime:         #2FD180;
+  --lime-light:   #52E39A;
+  --lime-dim:     #1F9A5C;
+  --lime-glow:    rgba(47, 209, 128, 0.22);
+
+  --text:         #f5f7f4;
+  --text-muted:   #a3b8a8;
+  --text-dim:     #64806c;
+
+  --green-accent: #2f9962;
+  --red:          #e2483d;
+  --red-dim:      rgba(226, 72, 61, 0.15);
+
+  --pitch:        #16301f;
+  --pitch-alt:    #143a20;
+  --pitch-line:   rgba(255,255,255,0.07);
+
+  /* ── Typography ──────────────────────────── */
+  --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
+  --font-body:    'Inter', system-ui, sans-serif;
+
+  /* ── Spacing ─────────────────────────────── */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+
+  /* ── Radius — extra rounded / playful ────── */
+  --radius-sm: 10px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-xl: 32px;
+  --radius-full: 9999px;
+
+  /* ── Layout ──────────────────────────────── */
+  --shell: 1160px;
+  --navbar-h: 68px;
+
+  /* ── Shadows ─────────────────────────────── */
+  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-md: 0 4px 24px rgba(0,0,0,0.4);
+  --shadow-lg: 0 8px 48px rgba(0,0,0,0.5);
+  --shadow-gold: 0 0 24px rgba(224,178,74,0.22);
+
+  /* ── Transitions ─────────────────────────── */
+  --ease: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ── Light theme ─────────────────────────────────
+   Toggled via document.documentElement[data-theme="light"]
+──────────────────────────────────────────────── */
+:root[data-theme='light'] {
+  --bg:           #f5f3ec;
+  --surface:      #ffffff;
+  --surface-2:    #f0ede4;
+  --surface-3:    #e7e2d5;
+  --border:       rgba(20, 30, 22, 0.10);
+  --border-hover: rgba(20, 30, 22, 0.22);
+
+  --gold:         #a3791f;
+  --gold-light:   #c4931f;
+  --gold-dim:     #cbb066;
+  --gold-glow:    rgba(163, 121, 31, 0.16);
+
+  --lime:         #1F9A5C;
+  --lime-light:   #2FB56E;
+  --lime-dim:     #8fd4ae;
+  --lime-glow:    rgba(31, 154, 92, 0.18);
+
+  --text:         #17231a;
+  --text-muted:   #4c5c50;
+  --text-dim:     #8a988d;
+
+  --green-accent: #1f7a44;
+  --red:          #b23b30;
+  --red-dim:      rgba(178, 59, 48, 0.12);
+
+  --pitch:        #d7ead8;
+  --pitch-alt:    #c9e2cb;
+  --pitch-line:   rgba(20, 30, 22, 0.14);
+
+  --shadow-sm: 0 2px 8px rgba(20,30,22,0.08);
+  --shadow-md: 0 4px 24px rgba(20,30,22,0.10);
+  --shadow-lg: 0 8px 48px rgba(20,30,22,0.14);
+  --shadow-gold: 0 0 24px rgba(163,121,31,0.18);
+}
+
+:root, :root[data-theme='light'] {
+  transition: background-color 0.3s var(--ease);
+}

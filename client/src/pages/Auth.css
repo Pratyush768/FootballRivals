@@ -1,0 +1,212 @@
+/* Shared by Login.jsx and Register.jsx */
+
+.auth-page {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100vh;
+  padding-top: var(--navbar-h);
+}
+
+/* ── LEFT PANEL ─────────────────────────────────── */
+.auth-panel-left {
+  position: relative;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  overflow: hidden;
+}
+.auth-panel-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  height: 100%;
+  padding: 48px;
+}
+
+.auth-logo {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+}
+.auth-logo-score {
+  font-family: var(--font-display);
+  font-size: 30px;
+  color: var(--gold);
+  letter-spacing: 0.04em;
+}
+.auth-logo-name {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.auth-panel-text { flex: 1; display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.auth-panel-text h2 {
+  font-family: var(--font-display);
+  font-size: 36px;
+  letter-spacing: 0.01em;
+  line-height: 1.1;
+  color: var(--text);
+}
+.auth-panel-text p {
+  font-size: 15px;
+  color: var(--text-muted);
+  line-height: 1.6;
+  max-width: 340px;
+}
+
+/* Decorative pitch */
+.auth-pitch-decor {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+.auth-pitch-stripes {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 49px,
+    rgba(255,255,255,0.02) 50px
+  );
+}
+.auth-pitch-circle {
+  position: absolute;
+  bottom: -80px;
+  right: -80px;
+  width: 300px; height: 300px;
+  border: 1px solid rgba(212,175,55,0.08);
+  border-radius: 50%;
+}
+
+/* ── RIGHT PANEL (FORM) ─────────────────────────── */
+.auth-panel-right {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--bg);
+  padding: 48px 24px;
+}
+.auth-form-wrap {
+  width: 100%;
+  max-width: 420px;
+}
+
+.auth-title {
+  font-family: var(--font-display);
+  font-size: 36px;
+  letter-spacing: 0.01em;
+  margin-bottom: 6px;
+}
+.auth-subtitle {
+  font-size: 14px;
+  color: var(--text-muted);
+  margin-bottom: 28px;
+}
+.auth-subtitle a {
+  color: var(--gold);
+  font-weight: 500;
+}
+.auth-subtitle a:hover { text-decoration: underline; }
+
+/* Error banner */
+.auth-error {
+  padding: 12px 16px;
+  background: var(--red-dim);
+  border: 1px solid rgba(193,68,60,0.35);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--red);
+  margin-bottom: 20px;
+  animation: fadeInUp 0.25s var(--ease);
+}
+
+/* Form */
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+/* Shake on wrong credentials */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%       { transform: translateX(-8px); }
+  40%       { transform: translateX(8px); }
+  60%       { transform: translateX(-5px); }
+  80%       { transform: translateX(5px); }
+}
+.form-shake { animation: shake 0.4s var(--ease); }
+
+/* Submit button */
+.auth-submit {
+  width: 100%;
+  margin-top: 8px;
+  justify-content: center;
+  height: 48px;
+  font-size: 15px;
+}
+
+/* Spinner inside button */
+.auth-spinner {
+  display: inline-block;
+  width: 18px; height: 18px;
+  border: 2px solid rgba(18,32,15,0.3);
+  border-top-color: #12200f;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+/* Divider */
+.auth-divider-text {
+  text-align: center;
+  font-size: 13px;
+  color: var(--text-dim);
+  margin: 20px 0;
+  position: relative;
+}
+.auth-divider-text::before,
+.auth-divider-text::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  width: 40%;
+  height: 1px;
+  background: var(--border);
+}
+.auth-divider-text::before { left: 0; }
+.auth-divider-text::after  { right: 0; }
+.auth-divider-text span {
+  background: var(--bg);
+  padding: 0 10px;
+  position: relative;
+  z-index: 1;
+}
+
+.auth-switch-btn { width: 100%; justify-content: center; }
+
+.auth-terms {
+  font-size: 12px;
+  color: var(--text-dim);
+  text-align: center;
+  margin-top: 16px;
+  line-height: 1.5;
+}
+.auth-terms a { color: var(--text-muted); text-decoration: underline; }
+
+/* ── MOBILE ─────────────────────────────────────── */
+@media (max-width: 720px) {
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-panel-left {
+    display: none;
+  }
+  .auth-panel-right {
+    padding: 40px 20px;
+    align-items: flex-start;
+    padding-top: 40px;
+  }
+}

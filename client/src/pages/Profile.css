@@ -1,0 +1,124 @@
+.profile-page { padding-top: calc(var(--navbar-h) + 40px); padding-bottom: 80px; min-height: 100vh; }
+.profile-shell { display: flex; flex-direction: column; gap: 32px; }
+
+/* Hero */
+.profile-hero {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  padding: 32px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  flex-wrap: wrap;
+}
+.profile-avatar {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background: var(--gold-glow);
+  border: 2px solid var(--gold-dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-display);
+  font-size: 40px;
+  color: var(--gold);
+  flex-shrink: 0;
+}
+.profile-info { flex: 1; }
+.profile-name { font-family: var(--font-display); font-size: 32px; letter-spacing: 0.01em; }
+.profile-handle { font-size: 14px; margin: 2px 0 10px; }
+.profile-badges { display: flex; gap: 8px; }
+.profile-logout { margin-left: auto; }
+
+/* Stats */
+.profile-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+.profile-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 16px;
+  text-align: center;
+}
+.profile-stat-value {
+  font-family: var(--font-display);
+  font-size: 44px;
+  color: var(--gold);
+  line-height: 1;
+}
+.profile-stat-label { font-size: 13px; color: var(--text-muted); margin-top: 6px; }
+
+/* History */
+.profile-section-title { font-size: 18px; font-weight: 700; margin-bottom: 16px; }
+.history-list { display: flex; flex-direction: column; gap: 10px; }
+.history-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 20px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  transition: border-color 0.18s;
+}
+.history-item:hover { border-color: var(--border-hover); }
+.history-win  { border-left: 3px solid var(--green-accent); }
+.history-draw { border-left: 3px solid var(--gold-dim); }
+.history-loss { border-left: 3px solid var(--red); }
+
+.history-left { display: flex; align-items: center; gap: 14px; }
+.outcome-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.outcome-win  { background: var(--green-accent); }
+.outcome-draw { background: var(--gold-dim); }
+.outcome-loss { background: var(--red); }
+
+.history-opponent { font-size: 14px; font-weight: 600; }
+.history-round { font-size: 12px; margin-top: 2px; }
+
+.history-right { display: flex; align-items: center; gap: 12px; }
+.history-result { font-family: var(--font-display); font-size: 22px; }
+.result-win  { color: var(--green-accent); }
+.result-draw { color: var(--gold); }
+.result-loss { color: var(--red); }
+
+@media (max-width: 700px) {
+  .profile-stats { grid-template-columns: repeat(2,1fr); }
+}
+
+/* ── Trophy cabinet ──────────────────────────────── */
+.achievements-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+}
+.achievement-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 18px 12px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  transition: transform 0.18s var(--ease), border-color 0.18s var(--ease);
+}
+.achievement-badge:hover { transform: translateY(-2px); }
+.achievement-icon { font-size: 28px; }
+.achievement-title { font-size: 12px; font-weight: 700; }
+.achievement-desc { font-size: 10px; color: var(--text-muted); line-height: 1.4; }
+
+.achievement-earned {
+  border-color: var(--gold-dim);
+  background: linear-gradient(135deg, var(--surface), rgba(212,175,55,0.08));
+  box-shadow: var(--shadow-gold);
+}
+.achievement-locked { opacity: 0.5; }
+
+@media (max-width: 700px) {
+  .achievements-grid { grid-template-columns: repeat(2,1fr); }
+}

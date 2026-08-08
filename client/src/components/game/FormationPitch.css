@@ -1,0 +1,177 @@
+.pitch {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 2 / 3;
+  max-width: 420px;
+  margin: 0 auto;
+  border-radius: var(--radius-xl);
+  border: 3px solid var(--pitch-line);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+
+  /* Animated grass stripes */
+  background: repeating-linear-gradient(
+    0deg,
+    var(--pitch),
+    var(--pitch) 40px,
+    var(--pitch-alt) 40px,
+    var(--pitch-alt) 80px
+  );
+  background-size: 100% 80px;
+  animation: pitch-scroll 8s linear infinite;
+}
+
+/* Markings */
+.pitch-halfway {
+  position: absolute;
+  left: 5%; right: 5%;
+  top: 50%;
+  height: 2px;
+  background: var(--pitch-line);
+  border-radius: var(--radius-full);
+}
+.pitch-centre-circle {
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 80px; height: 80px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--pitch-line);
+  border-radius: 50%;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.pitch-ball {
+  font-size: 22px;
+  opacity: 0.5;
+  animation: idle-bob 4s ease-in-out infinite;
+}
+.pitch-complete {
+  animation: pitch-scroll 8s linear infinite, pulse-glow 1.8s ease infinite;
+  border-color: var(--lime);
+}
+.pitch-complete-banner {
+  position: absolute;
+  top: 10px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--lime);
+  color: #10240a;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 5px 14px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-md);
+  z-index: 5;
+  animation: pop-in 0.5s var(--ease-bounce);
+  white-space: nowrap;
+}
+.pitch-goal {
+  position: absolute;
+  left: 30%; right: 30%;
+  height: 28px;
+  border: 2px solid var(--pitch-line);
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  pointer-events: none;
+}
+.pitch-goal-top    { top: 0; border-top: none; border-radius: 0 0 var(--radius-md) var(--radius-md); }
+.pitch-goal-bottom { bottom: 0; border-bottom: none; border-radius: var(--radius-md) var(--radius-md) 0 0; }
+
+/* Slots — round jersey-number badges, playful pop-in when filled */
+.pitch-slot {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  border: 2px dashed rgba(244,241,234,0.35);
+  background: rgba(11, 26, 18, 0.55);
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0px;
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease), background 0.18s var(--ease),
+              transform 0.18s var(--ease-bounce), box-shadow 0.18s var(--ease);
+  animation: idle-bob 3.2s ease-in-out infinite;
+  animation-delay: calc(var(--slot-i, 0) * 0.15s);
+}
+.pitch-slot:hover {
+  border-color: var(--lime);
+  transform: translate(-50%, -50%) scale(1.14) rotate(-3deg);
+  animation-play-state: paused;
+}
+.pitch-slot:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+.pitch-slot-active {
+  border-color: var(--lime) !important;
+  border-style: solid;
+  box-shadow: 0 0 0 5px var(--lime-glow);
+  transform: translate(-50%, -50%) scale(1.14);
+  animation-play-state: paused;
+}
+
+.pitch-slot-filled {
+  border-style: solid;
+  border-width: 3px;
+  border-color: var(--gold-dim);
+  background: var(--surface);
+  animation: pop-in 0.45s var(--ease-bounce);
+}
+.pitch-slot-filled:hover {
+  transform: translate(-50%, -50%) scale(1.14) rotate(4deg);
+  border-color: var(--lime);
+}
+
+.pitch-slot-legend {
+  border-color: var(--gold) !important;
+  background: radial-gradient(circle at 35% 30%, rgba(212,175,55,0.25), var(--surface) 70%) !important;
+  box-shadow: 0 0 0 3px var(--gold-glow);
+}
+
+.pitch-slot-label { font-size: 11px; letter-spacing: 0.06em; color: var(--text-muted); font-weight: 700; }
+
+.pitch-slot-num {
+  font-family: var(--font-display);
+  font-size: 20px;
+  color: var(--gold);
+  line-height: 1;
+}
+.pitch-slot-name {
+  position: absolute;
+  bottom: -16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--text);
+  max-width: 74px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  background: var(--surface-2);
+  padding: 1px 6px;
+  border-radius: var(--radius-full);
+  border: 1px solid var(--border);
+}
+.pitch-slot-star {
+  position: absolute;
+  top: -4px; right: -2px;
+  font-size: 13px;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.4));
+  animation: wiggle 1.8s ease-in-out infinite;
+}
+.pitch-slot-pos-tag {
+  position: absolute;
+  top: -11px; left: 50%;
+  transform: translateX(-50%);
+  background: var(--lime);
+  color: #10240a;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-sm);
+}

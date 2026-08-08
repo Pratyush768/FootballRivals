@@ -1,0 +1,47 @@
+.dice-roller { display: flex; flex-direction: column; gap: 16px; }
+
+.dice-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 15px 26px;
+  background: var(--lime);
+  border: 2px solid var(--lime);
+  border-radius: var(--radius-full);
+  color: #10240a;
+  font-size: 15px;
+  font-weight: 800;
+  cursor: pointer;
+  transition: border-color 0.18s, transform 0.16s var(--ease-bounce), background 0.18s;
+  width: fit-content;
+  box-shadow: var(--shadow-sm);
+}
+.dice-btn:hover { background: var(--lime-light); transform: translateY(-2px) scale(1.04) rotate(-1deg); }
+.dice-btn:active { transform: scale(0.95); }
+.dice-btn.rolling { opacity: 0.85; pointer-events: none; animation: wiggle 0.5s ease infinite; }
+
+.dice-spin { animation: spin 0.5s ease; }
+
+.dice-hint { font-size: 14px; color: var(--text-muted); }
+
+.dice-result-label {
+  font-size: 13px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  font-weight: 600;
+}
+.dice-cups { display: flex; gap: 10px; flex-wrap: wrap; }
+.dice-cup-pill {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 700;
+  animation: pop-in 0.4s var(--ease-bounce) both;
+  transition: transform 0.16s var(--ease-bounce), border-color 0.16s var(--ease);
+}
+.dice-cup-pill:hover { border-color: var(--gold-dim); transform: translateY(-2px) scale(1.05); }

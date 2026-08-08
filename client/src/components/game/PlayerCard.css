@@ -1,0 +1,104 @@
+.player-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+  width: 100%;
+  padding: 14px 16px;
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.18s var(--ease), transform 0.16s var(--ease-bounce),
+              box-shadow 0.18s var(--ease);
+}
+.player-card:hover:not(.player-card-disabled) {
+  border-color: var(--lime);
+  transform: translateY(-3px) scale(1.03) rotate(-0.5deg);
+  box-shadow: var(--shadow-sm);
+}
+.player-card:active:not(.player-card-disabled) { transform: scale(0.97); }
+.player-card:focus-visible {
+  outline: 2px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Legend */
+.player-card-legend {
+  border-color: var(--gold-dim);
+  background: linear-gradient(135deg, var(--surface), rgba(212,175,55,0.06));
+}
+.player-card-legend:hover:not(.player-card-disabled) {
+  box-shadow: var(--shadow-gold);
+  border-color: var(--gold);
+}
+
+/* AI suggestion highlight */
+.player-card-highlighted {
+  border-color: var(--lime) !important;
+  box-shadow: 0 0 0 3px var(--lime-glow) !important;
+  animation: pulse-glow 2s ease infinite;
+}
+
+/* Compact mode (inside pitch slot popup) */
+.player-card-compact { padding: 10px 12px; }
+
+/* Disabled */
+.player-card-disabled {
+  opacity: 0.38;
+  cursor: not-allowed;
+  transform: none !important;
+}
+
+/* Legend star */
+.player-card-seal {
+  position: absolute;
+  top: 10px; right: 12px;
+  font-size: 12px;
+  color: var(--gold);
+  line-height: 1;
+}
+
+/* Number */
+.player-card-number {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--text-dim);
+  line-height: 1;
+}
+
+/* Name */
+.player-card-name {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+/* Meta row */
+.player-card-meta {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  align-items: center;
+}
+.player-card-position {
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 0.06em;
+}
+
+/* Rating colours */
+.player-card-rating {
+  font-size: 13px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: var(--radius-full);
+  letter-spacing: 0.02em;
+}
+.rating-elite { background: rgba(212,175,55,0.18); color: var(--gold); }
+.rating-high  { background: var(--lime-glow);       color: var(--lime); }
+.rating-mid   { background: rgba(244,241,234,0.08); color: var(--text); }
+.rating-low   { background: rgba(193,68,60,0.12);   color: var(--red); }

@@ -1,0 +1,109 @@
+.scoreboard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.scoreboard-label {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.scoreboard-panel {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 28px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.06), var(--shadow-sm);
+}
+
+/* Digit cell */
+.scoreboard-digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--surface-2);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  position: relative;
+}
+/* half-line divider for flip-card look */
+.scoreboard-digit::after {
+  content: '';
+  position: absolute;
+  left: 0; right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgba(0,0,0,0.4);
+}
+
+.scoreboard-digit-value {
+  font-family: var(--font-display);
+  color: var(--gold);
+  animation: flip-in 0.3s var(--ease);
+}
+
+.scoreboard-colon {
+  font-family: var(--font-display);
+  color: var(--text-dim);
+}
+
+/* ── Live clock ── */
+.scoreboard-clock {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+}
+.scoreboard-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--red);
+  animation: live-blink 1s ease-in-out infinite;
+}
+@keyframes live-blink {
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.25; }
+}
+
+/* ── Goal pulse ── */
+.scoreboard-digit-pulse { animation: digit-pulse 0.6s var(--ease-bounce); }
+@keyframes digit-pulse {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.22); box-shadow: 0 0 0 6px var(--lime-glow); }
+  100% { transform: scale(1); }
+}
+.scoreboard-panel-scored-home,
+.scoreboard-panel-scored-away {
+  animation: panel-flash 0.6s var(--ease);
+}
+@keyframes panel-flash {
+  0%   { box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.06), var(--shadow-sm); }
+  30%  { box-shadow: 0 0 0 3px var(--lime-glow), var(--shadow-md); }
+  100% { box-shadow: inset 0 0 0 1px rgba(212, 175, 55, 0.06), var(--shadow-sm); }
+}
+
+/* ── Sizes ── */
+.scoreboard-sm .scoreboard-digit  { width: 44px; height: 56px; }
+.scoreboard-sm .scoreboard-digit-value { font-size: 34px; }
+.scoreboard-sm .scoreboard-colon { font-size: 26px; }
+.scoreboard-sm .scoreboard-panel { padding: 10px 20px; gap: 10px; }
+
+.scoreboard-md .scoreboard-digit  { width: 60px; height: 76px; }
+.scoreboard-md .scoreboard-digit-value { font-size: 48px; }
+.scoreboard-md .scoreboard-colon { font-size: 36px; }
+
+.scoreboard-lg .scoreboard-digit  { width: 90px; height: 112px; }
+.scoreboard-lg .scoreboard-digit-value { font-size: 72px; }
+.scoreboard-lg .scoreboard-colon { font-size: 56px; }
+.scoreboard-lg .scoreboard-panel { padding: 20px 40px; gap: 20px; }

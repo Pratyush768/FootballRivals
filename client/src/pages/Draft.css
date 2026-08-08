@@ -1,0 +1,156 @@
+.draft-page {
+  padding-top: calc(var(--navbar-h) + 32px);
+  padding-bottom: 80px;
+  min-height: 100vh;
+}
+.draft-shell { display: flex; flex-direction: column; gap: 28px; }
+
+/* Header */
+.draft-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+.draft-title {
+  font-family: var(--font-display);
+  font-size: 38px;
+  letter-spacing: 0.01em;
+  margin-bottom: 4px;
+}
+.draft-sub { font-size: 14px; color: var(--text-muted); }
+
+/* Progress */
+.draft-progress { display: flex; flex-direction: column; align-items: flex-end; gap: 6px; }
+.progress-bar {
+  width: 200px; height: 4px;
+  background: var(--surface-2);
+  border-radius: 2px;
+  overflow: hidden;
+}
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--lime-dim), var(--lime));
+  border-radius: 2px;
+  transition: width 0.4s var(--ease-bounce);
+}
+.progress-label { font-size: 12px; color: var(--text-muted); font-weight: 600; }
+
+/* Formation selector */
+.formation-selector { display: flex; gap: 8px; }
+.formation-btn {
+  padding: 8px 18px;
+  border-radius: var(--radius-full);
+  font-size: 13px;
+  font-weight: 700;
+  border: 2px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.16s, color 0.16s, background 0.16s, transform 0.16s var(--ease-bounce);
+}
+.formation-btn:hover { border-color: var(--lime-dim); color: var(--text); transform: translateY(-1px); }
+.formation-btn:active { transform: scale(0.95); }
+.formation-btn-active {
+  border-color: var(--lime);
+  color: var(--lime);
+  background: var(--lime-glow);
+  transform: scale(1.05);
+}
+
+/* Main two-column body */
+.draft-body {
+  display: grid;
+  grid-template-columns: 420px 1fr;
+  gap: 32px;
+  align-items: start;
+}
+
+/* Pitch column */
+.draft-pitch-col { display: flex; flex-direction: column; gap: 16px; }
+.draft-simulate-btn { width: 100%; justify-content: center; animation: fadeInUp 0.3s var(--ease); }
+.draft-clear-btn { margin: 8px auto 0; display: block; color: var(--red); }
+.draft-cta-row { display: flex; flex-direction: column; gap: 10px; }
+
+/* Chemistry meter */
+.chemistry-meter {
+  background: var(--surface);
+  border: 2px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  transition: border-color 0.2s var(--ease), transform 0.2s var(--ease-bounce);
+}
+.chemistry-meter:hover { border-color: var(--lime-dim); transform: translateY(-2px); }
+.chemistry-meter-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.chemistry-meter-tier { color: var(--lime); }
+.chemistry-meter-bar {
+  flex: 1 1 auto;
+  height: 10px;
+  border-radius: var(--radius-full);
+  background: var(--surface-3);
+  overflow: hidden;
+  width: 100%;
+}
+.chemistry-meter-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green-accent), var(--lime));
+  border-radius: var(--radius-full);
+  transition: width 0.5s var(--ease-bounce);
+}
+.chemistry-meter-pct { font-size: 12px; font-weight: 800; color: var(--text); }
+
+/* Picker column */
+.draft-picker-col { min-height: 300px; }
+
+.picker-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 200px;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius-xl);
+  color: var(--text-muted);
+  font-size: 14px;
+  text-align: center;
+  padding: 40px;
+}
+.picker-empty p:first-child { font-size: 36px; animation: idle-bob 2.4s ease-in-out infinite; }
+
+.picker-header { margin-bottom: 14px; }
+.picker-label { font-size: 14px; color: var(--text-muted); }
+.picker-label strong { color: var(--text); }
+.picker-lock-hint { font-size: 12px; color: var(--text-dim); }
+.picker-suggestion {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--lime);
+  margin-top: 4px;
+}
+
+.picker-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+  max-height: 520px;
+  overflow-y: auto;
+  padding-right: 4px;
+}
+
+@media (max-width: 900px) {
+  .draft-body { grid-template-columns: 1fr; }
+}

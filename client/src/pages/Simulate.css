@@ -1,0 +1,108 @@
+.sim-page { padding-top: calc(var(--navbar-h) + 40px); padding-bottom: 80px; min-height: 100vh; }
+.sim-shell { display: flex; flex-direction: column; gap: 32px; }
+.sim-empty { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; padding-top: 80px; }
+
+.sim-header { display: flex; align-items: center; gap: 14px; }
+.sim-title { font-family: var(--font-display); font-size: 38px; letter-spacing: 0.01em; }
+
+/* Kickoff */
+.sim-kickoff {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  padding: 60px 0;
+}
+.sim-start-btn { min-width: 200px; }
+
+/* Trophy banners */
+.sim-trophy {
+  padding: 16px 24px;
+  border-radius: var(--radius-md);
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  background: rgba(212,175,55,0.12);
+  border: 1px solid var(--gold-dim);
+  color: var(--gold);
+  animation: fadeInUp 0.4s var(--ease);
+}
+.sim-trophy-silver { background: rgba(244,241,234,0.06); border-color: var(--border-hover); color: var(--text); }
+.sim-trophy-loss   { background: var(--red-dim); border-color: rgba(193,68,60,0.35); color: var(--red); }
+
+/* Round tabs */
+.sim-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.sim-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 10px 14px;
+  border-radius: var(--radius-md);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  cursor: pointer;
+  transition: border-color 0.18s, transform 0.18s;
+  min-width: 80px;
+}
+.sim-tab:hover { transform: translateY(-2px); }
+.sim-tab-active { border-color: var(--gold); background: var(--gold-glow); }
+.tab-win  { border-color: rgba(58,140,92,0.4); }
+.tab-draw { border-color: var(--border-hover); }
+.tab-loss { border-color: rgba(193,68,60,0.4); }
+.tab-round { font-size: 10px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.tab-score { font-family: var(--font-display); font-size: 18px; color: var(--text); margin-top: 2px; }
+.sim-tab-active .tab-score { color: var(--gold); }
+.sim-tab-unplayed { opacity: 0.7; }
+.sim-tab-unplayed .tab-score { color: var(--text-dim); }
+
+.sim-skip-btn { margin-bottom: 16px; }
+
+/* Round detail */
+.sim-round-detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; animation: fadeInUp 0.3s var(--ease); }
+.sim-round-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 16px; }
+.sim-round-header h2 { font-size: 20px; font-weight: 700; margin-top: 4px; }
+
+/* Goal ticker */
+.sim-ticker { display: flex; flex-direction: column; gap: 8px; }
+.ticker-empty { font-size: 14px; color: var(--text-muted); }
+.ticker-event {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 14px;
+  animation: fadeInUp 0.25s var(--ease) both;
+}
+.ticker-minute { font-family: var(--font-display); font-size: 18px; color: var(--gold); width: 40px; }
+.ticker-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border-hover); flex-shrink: 0; }
+.ticker-home .ticker-dot { background: var(--green-accent); }
+.ticker-away .ticker-dot { background: var(--red); }
+.ticker-desc { color: var(--text); }
+
+/* Save nudge */
+.sim-save-nudge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 16px 20px;
+  background: rgba(212, 175, 55, 0.07);
+  border: 1px solid var(--gold-dim);
+  border-radius: var(--radius-md);
+  animation: fadeInUp 0.4s var(--ease);
+  flex-wrap: wrap;
+}
+.sim-save-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+}
+.sim-save-text strong { color: var(--gold); }
+.sim-save-text span   { color: var(--text-muted); }
+.sim-save-actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+/* Actions */
+.sim-actions { display: flex; gap: 12px; flex-wrap: wrap; }
