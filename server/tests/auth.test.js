@@ -1,6 +1,7 @@
 import request  from 'supertest'
-import mongoose from 'mongoose'
 import app      from '../src/app.js'
+import User from '../src/models/User.js'
+import { connectTestDatabase, disconnectTestDatabase } from './helpers/testDatabase.js'
 
 const TEST_USER = {
   username: 'testmanager',
@@ -9,12 +10,25 @@ const TEST_USER = {
 }
 
 beforeAll(async () => {
-  await mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/dreamxi_test')
+  await connectTestDatabase()
+  await User.deleteMany({
+    $or: [
+      { email: { $in: [TEST_USER.email, 'other@test.com'] } },
+      { username: { $in: [TEST_USER.username, 'other'] } },
+    ],
+  })
 })
 
 afterAll(async () => {
-  await mongoose.connection.dropDatabase()
-  await mongoose.disconnect()
+  if (User.db.readyState === 1) {
+    await User.deleteMany({
+      $or: [
+        { email: { $in: [TEST_USER.email, 'other@test.com'] } },
+        { username: { $in: [TEST_USER.username, 'other'] } },
+      ],
+    })
+  }
+  await disconnectTestDatabase()
 })
 
 describe('POST /api/auth/register', () => {
@@ -49,5 +63,15 @@ describe('POST /api/auth/login', () => {
     const res = await request(app).post('/api/auth/login')
       .send({ email: TEST_USER.email, password: 'wrongpassword' })
     expect(res.status).toBe(401)
+  })
+
+  it('returns a fresh access token when given the refresh cookie', async () => {
+    const login = await request(app).post('/api/auth/login')
+      .send({ email: TEST_USER.email, password: TEST_USER.password })
+    const refreshCookie = login.headers['set-cookie'][0].split(';')[0]
+    const res = await request(app).post('/api/auth/refresh').set('Cookie', refreshCookie)
+    expect(res.status).toBe(200)
+    expect(res.body).toHaveProperty('accessToken')
+    expect(res.body.user.username).toBe(TEST_USER.username)
   })
 })

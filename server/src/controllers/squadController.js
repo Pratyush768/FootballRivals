@@ -1,6 +1,6 @@
 import mongoose from 'mongoose'
 import Squad from '../models/Squad.js'
-import { rollSquads, getSquad, worldCups } from '../data/squads.js'
+import { getSquad, worldCups } from '../data/squads.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
 
 // The static data/squads.js file is only a fallback now — the real
@@ -12,15 +12,17 @@ function dbReady() {
   return mongoose.connection.readyState === 1
 }
 
-// GET /api/squads/roll?count=3
+// GET /api/squads/roll — draw exactly one squad.
 export const roll = asyncHandler(async (req, res) => {
-  const count = Math.min(5, parseInt(req.query.count) || 3)
-
+  const excludedCupId = typeof req.query.exclude === 'string' ? req.query.exclude : null
   if (dbReady()) {
-    const total = await Squad.countDocuments()
-    if (total > 0) {
-      // Random sample straight from the database.
-      const docs = await Squad.aggregate([{ $sample: { size: Math.min(count, total) } }])
+    const match = { $expr: { $gte: [{ $size: { $ifNull: ['$players', []] } }, 11] } }
+    if (excludedCupId) match.cupId = { $ne: excludedCupId }
+    const docs = await Squad.aggregate([
+      { $match: match },
+      { $sample: { size: 1 } },
+    ])
+    if (docs.length > 0) {
       const rolled = docs.map(d => ({
         id: d.cupId, team: d.team, flag: d.flag, year: d.year, players: d.players,
       }))
@@ -28,8 +30,16 @@ export const roll = asyncHandler(async (req, res) => {
     }
   }
 
-  // Fallback — DB not connected or not seeded yet.
-  res.json({ squads: rollSquads(count), source: 'static-fallback' })
+  // Fallback — DB not connected, not seeded yet, or no different DB squad available.
+  const eligibleSquads = worldCups
+    .map(cup => {
+      const squad = getSquad(cup.id)
+      return squad ? { id: cup.id, ...squad } : null
+    })
+    .filter(squad => squad?.players?.length >= 11 && squad.id !== excludedCupId)
+  const selected = eligibleSquads[Math.floor(Math.random() * eligibleSquads.length)]
+  if (!selected) return res.status(409).json({ message: 'No different complete squad is available for this draw.' })
+  res.json({ squads: selected ? [selected] : [], source: 'static-fallback' })
 })
 
 // GET /api/squads — list all World Cups (no player data)

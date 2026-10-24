@@ -2,6 +2,7 @@ import { Schema, model } from 'mongoose'
 
 const playerSlotSchema = new Schema({
   slotId:    { type: String, required: true },
+  cupId:     { type: String, required: true },
   playerId:  { type: String, required: true },
   name:      String,
   number:    Number,
@@ -16,8 +17,8 @@ const playerSlotSchema = new Schema({
 const teamSchema = new Schema({
   userId:    { type: Schema.Types.ObjectId, ref: 'User', required: true },
   name:      { type: String, default: 'My Dream XI' },
-  formation: { type: String, default: '4-3-3' },
-  tactic:    { type: String, default: 'balanced' },
+  formation: { type: String, enum: ['4-3-3', '4-4-2', '4-2-3-1'], default: '4-3-3' },
+  tactic:    { type: String, enum: ['tiki-taka', 'counter', 'total-football', 'catenaccio', 'balanced'], default: 'balanced' },
   style:     { type: String, enum: ['attacking','balanced','defensive'], default: 'balanced' },
   captainId: String,               // playerId of the captain
   slots:     [playerSlotSchema],

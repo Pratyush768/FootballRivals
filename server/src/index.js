@@ -27,17 +27,3 @@ connectDB().then(() => {
     console.log(`🌍  Environment: ${process.env.NODE_ENV || 'development'}`)
   })
 })
-
-server.on('error', (err) => {
-  if (err.code === 'EADDRINUSE') {
-    console.error(`\n❌  Port ${PORT} is already in use.\n`)
-    console.error(`   Something else is already listening on this port. Either:`)
-    console.error(`   1. Find and stop it —`)
-    console.error(`        Windows:      netstat -ano | findstr :${PORT}   then   taskkill /PID <pid> /F`)
-    console.error(`        macOS/Linux:  lsof -i :${PORT}                  then   kill -9 <pid>`)
-    console.error(`   2. Or use a different port — set PORT=4000 in server/.env`)
-    console.error(`      (and update VITE_API_URL in client/.env to match)\n`)
-    process.exit(1)
-  }
-  throw err
-})

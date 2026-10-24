@@ -4,6 +4,7 @@
 
 .sim-header { display: flex; align-items: center; gap: 14px; }
 .sim-title { font-family: var(--font-display); font-size: 38px; letter-spacing: 0.01em; }
+.sim-replay-progress { color: var(--text-muted); font-size: 12px; }
 
 /* Kickoff */
 .sim-kickoff {
@@ -22,13 +23,13 @@
   font-size: 15px;
   font-weight: 700;
   text-align: center;
-  background: rgba(212,175,55,0.12);
+  background: var(--gold-glow);
   border: 1px solid var(--gold-dim);
   color: var(--gold);
   animation: fadeInUp 0.4s var(--ease);
 }
-.sim-trophy-silver { background: rgba(244,241,234,0.06); border-color: var(--border-hover); color: var(--text); }
-.sim-trophy-loss   { background: var(--red-dim); border-color: rgba(193,68,60,0.35); color: var(--red); }
+.sim-trophy-silver { background: color-mix(in srgb, var(--text) 7%, transparent); border-color: var(--border-hover); color: var(--text); }
+.sim-trophy-loss   { background: var(--red-dim); border-color: color-mix(in srgb, var(--red) 38%, transparent); color: var(--red); }
 
 /* Round tabs */
 .sim-tabs { display: flex; gap: 8px; flex-wrap: wrap; }
@@ -46,16 +47,12 @@
 }
 .sim-tab:hover { transform: translateY(-2px); }
 .sim-tab-active { border-color: var(--gold); background: var(--gold-glow); }
-.tab-win  { border-color: rgba(58,140,92,0.4); }
+.tab-win  { border-color: color-mix(in srgb, var(--green-accent) 45%, transparent); }
 .tab-draw { border-color: var(--border-hover); }
-.tab-loss { border-color: rgba(193,68,60,0.4); }
+.tab-loss { border-color: color-mix(in srgb, var(--red) 45%, transparent); }
 .tab-round { font-size: 10px; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
 .tab-score { font-family: var(--font-display); font-size: 18px; color: var(--text); margin-top: 2px; }
 .sim-tab-active .tab-score { color: var(--gold); }
-.sim-tab-unplayed { opacity: 0.7; }
-.sim-tab-unplayed .tab-score { color: var(--text-dim); }
-
-.sim-skip-btn { margin-bottom: 16px; }
 
 /* Round detail */
 .sim-round-detail { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 28px; animation: fadeInUp 0.3s var(--ease); }
@@ -88,7 +85,7 @@
   justify-content: space-between;
   gap: 20px;
   padding: 16px 20px;
-  background: rgba(212, 175, 55, 0.07);
+  background: color-mix(in srgb, var(--gold) 8%, transparent);
   border: 1px solid var(--gold-dim);
   border-radius: var(--radius-md);
   animation: fadeInUp 0.4s var(--ease);

@@ -1,14 +1,14 @@
 .footer {
   background: var(--surface);
-  border-top: 1px solid var(--border);
+  border-top: 1px solid color-mix(in srgb, var(--gold-dim) 40%, var(--border));
   margin-top: auto;
 }
 
 .footer-inner {
   display: grid;
-  grid-template-columns: 1fr 1.4fr;
-  gap: 64px;
-  padding: 64px 24px;
+  grid-template-columns: minmax(220px, 0.8fr) minmax(0, 1.6fr);
+  gap: clamp(32px, 6vw, 72px);
+  padding: 42px 24px;
 }
 
 /* Brand column */
@@ -40,23 +40,29 @@
   gap: 14px;
 }
 .footer-socials a {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  background: var(--surface-2);
   color: var(--text-dim);
-  transition: color 0.18s;
-  display: flex;
+  transition: color 0.18s, border-color 0.18s, background 0.18s, transform 0.18s;
 }
-.footer-socials a:hover { color: var(--gold); }
+.footer-socials a:hover { border-color: var(--gold-dim); background: var(--gold-glow); color: var(--gold); transform: translateY(-2px); }
 
 /* Link columns */
 .footer-cols {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 32px;
+  gap: clamp(20px, 4vw, 48px);
 }
 .footer-col h4 {
   font-size: 12px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--gold-dim);
+  color: var(--gold);
   margin-bottom: 14px;
 }
 .footer-col a {
@@ -64,14 +70,15 @@
   font-size: 14px;
   color: var(--text-muted);
   padding: 4px 0;
-  transition: color 0.18s;
+  transition: color 0.18s, transform 0.18s;
 }
-.footer-col a:hover { color: var(--text); }
+.footer-col a:hover { color: var(--gold); transform: translateX(2px); }
 
 /* Bottom bar */
 .footer-bottom {
   border-top: 1px solid var(--border);
-  padding: 16px 0;
+  padding: 13px 0;
+  background: color-mix(in srgb, var(--bg) 55%, var(--surface));
 }
 .footer-bottom .shell {
   display: flex;
@@ -84,8 +91,8 @@
 @media (max-width: 760px) {
   .footer-inner {
     grid-template-columns: 1fr;
-    gap: 40px;
-    padding: 48px 24px;
+    gap: 30px;
+    padding: 34px 24px;
   }
   .footer-cols { grid-template-columns: repeat(2, 1fr); }
   .footer-bottom .shell { flex-direction: column; gap: 6px; text-align: center; }

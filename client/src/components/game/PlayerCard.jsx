@@ -1,6 +1,6 @@
 import './PlayerCard.css'
 
-export default function PlayerCard({ player, onPick, disabled, highlighted, compact }) {
+export default function PlayerCard({ player, onPick, disabled, disabledReason, highlighted, compact }) {
   const { name, number, position, rating, legend } = player
 
   const ratingClass =
@@ -19,11 +19,13 @@ export default function PlayerCard({ player, onPick, disabled, highlighted, comp
       ].filter(Boolean).join(' ')}
       onClick={() => !disabled && onPick?.(player)}
       disabled={disabled}
+      title={disabledReason || undefined}
       type="button"
     >
       {legend && <span className="player-card-seal" title="Legend">★</span>}
       <span className="player-card-number">{number}</span>
       <span className="player-card-name">{name}</span>
+      {disabledReason && <span className="player-card-availability">{disabledReason}</span>}
       <div className="player-card-meta">
         <span className="player-card-position">{position}</span>
         <span className={`player-card-rating ${ratingClass}`}>{rating}</span>

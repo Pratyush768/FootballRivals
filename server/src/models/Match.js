@@ -18,10 +18,12 @@ const roundResultSchema = new Schema({
   label:        String,
   stage:        { type: String, enum: ['group', 'knockout'] },
   opponent:     String,
+  opponentRating: Number,
   opponentFlag: String,
   home:         Number,
   away:         Number,
   won:          Boolean,
+  result:       { type: String, enum: ['win', 'draw', 'loss'] },
   events:       [matchEventSchema],
   penalties:    penaltySchema,
 }, { _id: false })
@@ -35,7 +37,9 @@ const matchSchema = new Schema({
   roundResults: [roundResultSchema],
   isPerfect:    { type: Boolean, default: false },  // 7–0 every round
   isUnbeaten:   { type: Boolean, default: false },
+  wonTournament: { type: Boolean, default: false },
   totalGoals:   { type: Number, default: 0 },
+  totalConceded: { type: Number, default: 0 },
 }, { timestamps: true })
 
 matchSchema.index({ userId: 1, createdAt: -1 })

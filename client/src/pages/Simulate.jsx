@@ -2,28 +2,20 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDraft } from '../context/DraftContext'
 import { useAuth } from '../context/AuthContext'
+import { api } from '../lib/api'
 import Scoreboard from '../components/game/Scoreboard'
-import { simulateTournament } from '../lib/simulate'
-import { useLiveMatch } from '../hooks/useLiveMatch'
+import MatchExperience from '../components/game/MatchExperience'
 import './Simulate.css'
 
 export default function Simulate() {
-  const { isComplete, avgRating, dispatch } = useDraft()
+  const { isComplete, avgRating, dispatch, lineupPayload } = useDraft()
   const { isAuth } = useAuth()
-  const [results, setResults]         = useState(null)
-  const [activeRound, setActiveRound] = useState(0)
-  const [simulating, setSimulating]   = useState(false)
-  // Rounds whose live animation has already played once — switching back
-  // to one of these shows the final score instantly instead of re-playing it.
-  const [playedRounds, setPlayedRounds] = useState(() => new Set())
+  const [results, setResults] = useState(null)
+  const [activeRound, setActiveRound]= useState(0)
+  const [completedRounds, setCompletedRounds] = useState(() => new Set())
+  const [simulating, setSimulating]  = useState(false)
+  const [error, setError] = useState('')
   const navigate = useNavigate()
-
-  const current  = results?.[activeRound]
-  const isLive   = current && !playedRounds.has(activeRound)
-
-  const live = useLiveMatch(isLive ? current : null, {
-    onFinish: () => setPlayedRounds(prev => new Set(prev).add(activeRound)),
-  })
 
   if (!isComplete) {
     return (
@@ -39,13 +31,17 @@ export default function Simulate() {
 
   async function handleSimulate() {
     setSimulating(true)
-    // Small delay for UX — feels like it's "calculating"
-    await new Promise(r => setTimeout(r, 800))
-    const res = simulateTournament(avgRating)
-    setResults(res)
-    setActiveRound(0)
-    setPlayedRounds(new Set())
-    setSimulating(false)
+    setError('')
+    try {
+      const response = await api.post('/match/simulate', { ...lineupPayload, tactic: 'balanced' })
+      setResults(response.roundResults)
+      setActiveRound(0)
+      setCompletedRounds(new Set())
+    } catch (err) {
+      setError(err.message || 'Could not run the simulation. Please try again.')
+    } finally {
+      setSimulating(false)
+    }
   }
 
   function handleReset() {
@@ -53,16 +49,10 @@ export default function Simulate() {
     navigate('/draft')
   }
 
-  const isUnbeaten = results?.every(r => r.home > 0 && r.away === 0)
-  const isPerfect  = results?.every(r => r.home >= 7 && r.away === 0)
-
-  // What to actually render: while a round is animating, use the live
-  // ticking values; once it's finished (or was already watched), show the
-  // final, fixed result.
-  const displayHome   = isLive ? live.home     : current?.home
-  const displayAway   = isLive ? live.away     : current?.away
-  const displayEvents = isLive ? live.revealed : current?.events
-  const displayMinute = isLive ? live.minute   : 90
+  const current = results?.[activeRound]
+  const allRoundsWatched = Boolean(results?.length && completedRounds.size === results.length)
+  const isUnbeaten = results?.every(r => r.result !== 'loss' && r.away === 0)
+  const isPerfect  = results?.length === 7 && results.every(r => r.home === 7 && r.away === 0)
 
   return (
     <div className="sim-page">
@@ -72,6 +62,7 @@ export default function Simulate() {
           <h1 className="sim-title">Tournament Simulation</h1>
           <span className="badge badge-gold">Rating {avgRating}</span>
         </div>
+        {error && <p className="auth-error" role="alert">{error}</p>}
 
         {/* Pre-sim state */}
         {!results && (
@@ -93,23 +84,29 @@ export default function Simulate() {
         {results && (
           <div className="sim-results">
 
-            {/* Trophy / outcome — only once every round has actually finished playing */}
-            {playedRounds.size === results.length && isPerfect  && <div className="sim-trophy">🏆 PERFECT RUN — 7 wins, 7 clean sheets!</div>}
-            {playedRounds.size === results.length && isUnbeaten && !isPerfect && <div className="sim-trophy sim-trophy-silver">🥈 Unbeaten! No goals conceded.</div>}
-            {playedRounds.size === results.length && !isUnbeaten && <div className="sim-trophy sim-trophy-loss">Conceded at least once. Try a different XI.</div>}
+            {/* Trophy / outcome */}
+            {allRoundsWatched && isPerfect  && <div className="sim-trophy">🏆 PERFECT RUN — 7 wins, 7 clean sheets!</div>}
+            {allRoundsWatched && isUnbeaten && !isPerfect && <div className="sim-trophy sim-trophy-silver">🥈 Unbeaten! No goals conceded.</div>}
+            {allRoundsWatched && !isUnbeaten && <div className="sim-trophy sim-trophy-loss">Conceded at least once. Try a different XI.</div>}
+            {!allRoundsWatched && <p className="sim-replay-progress">Watch each fixture to see how your tournament unfolds · {completedRounds.size}/{results.length} played</p>}
 
             {/* Round tabs */}
             <div className="sim-tabs">
-              {results.map((r, i) => {
-                const played = playedRounds.has(i)
+              {results.map((round, index) => {
+                const hasPlayed = completedRounds.has(index)
+                const roundStatus = hasPlayed
+                  ? round.result === 'win' ? 'tab-win' : round.result === 'draw' ? 'tab-draw' : 'tab-loss'
+                  : ''
                 return (
                   <button
-                    key={i}
-                    className={`sim-tab ${activeRound === i ? 'sim-tab-active' : ''} ${!played ? 'sim-tab-unplayed' : r.home > r.away ? 'tab-win' : r.home === r.away ? 'tab-draw' : 'tab-loss'}`}
-                    onClick={() => setActiveRound(i)}
+                    key={index}
+                    className={`sim-tab ${activeRound === index ? 'sim-tab-active' : ''} ${roundStatus}`}
+                    onClick={() => setActiveRound(index)}
                   >
-                    <span className="tab-round">{r.round}</span>
-                    <span className="tab-score">{played ? `${r.home}–${r.away}` : (i === activeRound ? 'Live' : '–')}</span>
+                    <span className="tab-round">{round.stage === 'group' ? `GROUP ${index + 1}` : round.label}</span>
+                    <span className="tab-score">
+                      {hasPlayed ? `${round.home}–${round.away}` : activeRound === index ? 'LIVE' : 'NEXT'}
+                    </span>
                   </button>
                 )
               })}
@@ -120,37 +117,19 @@ export default function Simulate() {
               <div className="sim-round-detail">
                 <div className="sim-round-header">
                   <div>
-                    <p className="eyebrow">{current.round}</p>
+                    <p className="eyebrow">{current.label}</p>
                     <h2>Dream XI vs {current.opponent}</h2>
                   </div>
-                  <Scoreboard
-                    home={displayHome} away={displayAway} size="sm" label=""
-                    minute={displayMinute} live={isLive && !live.finished} justScored={isLive ? live.justScored : null}
-                  />
                 </div>
 
-                {isLive && !live.finished && (
-                  <button className="btn btn-ghost btn-sm sim-skip-btn" onClick={live.skip}>
-                    ⏭ Skip to Full Time
-                  </button>
-                )}
-
-                <div className="sim-ticker">
-                  {displayEvents.length === 0 && (
-                    isLive && !live.finished
-                      ? <p className="ticker-empty">Kicking off… {displayMinute}' — still 0–0.</p>
-                      : <p className="ticker-empty">0–0 — Clean sheet, no goals scored either.</p>
-                  )}
-                  {displayEvents.map((e, i) => (
-                    <div key={i} className={`ticker-event ticker-${e.side}`}>
-                      <span className="ticker-minute">{e.minute}'</span>
-                      <span className="ticker-dot" />
-                      <span className="ticker-desc">
-                        {e.side === 'home' ? '⚽ Goal — Dream XI' : '🔴 Conceded'}
-                      </span>
-                    </div>
-                  ))}
-                </div>
+                <MatchExperience
+                  key={`quick-${activeRound}`}
+                  match={current}
+                  roundLabel={current.label}
+                  awayName={current.opponent}
+                  autoPlay={!completedRounds.has(activeRound)}
+                  onComplete={() => setCompletedRounds(previous => previous.has(activeRound) ? previous : new Set(previous).add(activeRound))}
+                />
               </div>
             )}
 

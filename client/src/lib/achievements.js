@@ -7,7 +7,7 @@ const STATS_KEY = 'dreamxi-stats'
 export const ACHIEVEMENT_DEFS = [
   { id: 'first-xi',      title: 'First XI',        icon: '📋', desc: 'Build your first complete squad.' },
   { id: 'first-win',     title: 'First Blood',      icon: '⚽', desc: 'Win a knockout tie against the AI.' },
-  { id: 'perfect-run',   title: 'Perfect Run',      icon: '🏆', desc: 'Win a full tournament 7-round unbeaten.' },
+  { id: 'perfect-run',   title: 'Perfect Run',      icon: '🏆', desc: 'Win every tournament round 7–0 without conceding.' },
   { id: 'champion',      title: 'World Champion',   icon: '👑', desc: 'Win the Final of a Play vs AI tournament.' },
   { id: 'high-chem',     title: 'Telepathic XI',    icon: '🔗', desc: 'Reach 80+ chemistry on a squad.' },
   { id: 'legend-stack',  title: 'Legend Stack',     icon: '⭐', desc: 'Field 4 or more Legend-rated players.' },

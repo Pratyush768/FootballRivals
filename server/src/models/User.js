@@ -21,6 +21,7 @@ const userSchema = new Schema({
     draws:       { type: Number, default: 0 },
     cleanSheets: { type: Number, default: 0 },
     perfectRuns: { type: Number, default: 0 },  // 7–0 all the way
+    tournamentsWon: { type: Number, default: 0 },
     elo:         { type: Number, default: 1000 },
   },
 
