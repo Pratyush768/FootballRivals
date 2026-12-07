@@ -1,20 +1,24 @@
 import { Link } from 'react-router-dom'
-import Scoreboard from '../components/game/Scoreboard'
 import { useScrollReveal, useCountUp } from '../hooks/useScrollReveal'
+import { worldCups, squads } from '../data/mockData'
 import './Home.css'
 
 /* ── DATA ──────────────────────────────────────────── */
 const steps = [
-  { n:'01', icon:'🎲', title:'Roll', body:'Shake the dice and draw three legendary World Cup squads. Your pool is set.' },
-  { n:'02', icon:'⚽', title:'Draft', body:'Pick one player per shirt from any of your rolled squads. Strategy matters.' },
+  { n:'01', icon:'🎲', title:'Roll', body:'Roll first to reveal 11 players from one historic World Cup team.' },
+  { n:'02', icon:'⚽', title:'Draft', body:'Choose one player. They fill an open shirt for their exact position; roll again for a different team.' },
   { n:'03', icon:'🏆', title:'Simulate', body:'Watch your XI battle through 7 rounds. Can you go all the way 7–0?' },
 ]
+
+const draftableCups = worldCups.filter(cup => (squads[cup.id]?.players.length ?? 0) >= 11)
+const squadCount = draftableCups.length
+const playerCount = draftableCups.reduce((total, cup) => total + squads[cup.id].players.length, 0)
 
 const features = [
   { icon:'🏆', title:'Play vs AI — Knockout', body:'A real bracket: Round of 32, Round of 16, Quarter-Final, Semi-Final, Final. Lose once and you\'re out — draws go to penalties.', badge:'New' },
   { icon:'🔗', title:'Chemistry Engine', body:'Draft teammates who actually played together and your XI\'s chemistry rises — giving you a real edge in every simulated match.', badge:'Unique' },
-  { icon:'⚡', title:'Real-Time PvP', body:'Challenge a friend to a live head-to-head draft. Both of you pick simultaneously — no turn-waiting.', badge:'Live' },
-  { icon:'📅', title:'50+ World Cups', body:'Draw from 70 years of World Cup history. Build a team that crosses eras and defies logic.', badge:'Historical' },
+  { icon:'⚡', title:'Player vs Player', body:'Live head-to-head drafting is planned. The current build includes solo drafting and tournament modes.', badge:'Coming Soon' },
+  { icon:'📅', title:`${squadCount} Draftable Squads`, body:`Choose from ${squadCount} complete historic squads with ${playerCount} player records.`, badge:'Historical' },
   { icon:'🤖', title:'AI Draft Assistant', body:'An intelligent suggestion engine watches your formation and recommends the statistically strongest pick.', badge:'Smart' },
   { icon:'🎖️', title:'Trophy Cabinet', body:'Unlock badges — Perfect Run, Penalty Hero, Legend Stack — and track your career stats on your profile.', badge:'Progression' },
 ]
@@ -22,14 +26,14 @@ const features = [
 const modes = [
   { icon:'🏆', title:'Play vs AI', body:'Draft your XI, then fight through a full knockout bracket against the computer — Round of 32 to the Final.', to:'/draft', cta:'Enter the bracket' },
   { icon:'🎲', title:'Quick Sim', body:'Skip the bracket. Simulate a fast 7-round tournament and see if you can go unbeaten, 7-0.', to:'/draft', cta:'Quick simulate' },
-  { icon:'🤝', title:'PvP with Friends', body:'Share a room code and draft head-to-head in real time. Best XI wins bragging rights.', to:'/pvp', cta:'Challenge a friend' },
+  { icon:'🤝', title:'PvP with Friends', body:'Head-to-head drafting is in development. Build a solo XI while multiplayer is being completed.', to:'/pvp', cta:'See PvP status' },
 ]
 
 const stats = [
-  { label:'World Cup Squads',  end:50 },
-  { label:'Historic Players',  end:700 },
+  { label:'Draftable Squads',  end:squadCount },
+  { label:'Historic Players',  end:playerCount },
   { label:'Possible XIs',      end:9999 },
-  { label:'Avg Match Rating',  end:87 },
+  { label:'Available Formations',  end:3 },
 ]
 
 /* ── COMPONENT ─────────────────────────────────────── */
@@ -41,7 +45,6 @@ export default function Home() {
       <ModesSection />
       <FeaturesSection />
       <StatsSection />
-      <CTASection />
     </div>
   )
 }
@@ -50,52 +53,47 @@ export default function Home() {
 function HeroSection() {
   return (
     <section className="hero">
-      {/* Animated pitch background */}
       <div className="hero-bg" aria-hidden="true">
+        <div className="hero-background-photo">
+          <img src="/world-cup-hero.png" alt="" />
+        </div>
+        <div className="hero-stadium-lights" />
         <div className="hero-pitch-lines" />
         <div className="hero-gradient" />
-        {/* Floating particles */}
-        {Array.from({ length: 8 }).map((_, i) => (
-          <span key={i} className="hero-particle" style={{
-            left:`${10 + i * 11}%`,
-            animationDelay:`${i * 0.4}s`,
-            animationDuration:`${3 + i * 0.5}s`,
-          }}/>
-        ))}
       </div>
 
       <div className="hero-content shell">
-        <p className="eyebrow hero-eyebrow">World Cup Draft Simulator</p>
+        <div className="hero-copy">
+          <p className="eyebrow hero-eyebrow">World Cup Draft Simulator</p>
+          <div className="hero-game-tag"><span className="hero-game-dot" /> BUILD YOUR LEGACY · SEASON MODE</div>
 
-        <Scoreboard home={7} away={0} size="lg" label="" />
+          <h1 className="hero-title">
+            Pick your XI.<br />
+            <span className="hero-title-gold">Own the cup.</span>
+          </h1>
 
-        <h1 className="hero-title">
-          Build Your Dream<br />
-          <span className="hero-title-gold">World Cup XI</span>
-        </h1>
+          <p className="hero-subtitle">
+            Roll into football history, draft legends one player at a time, then take your squad through a knockout tournament.
+          </p>
 
-        <p className="hero-subtitle">
-          Roll the dice. Draft from history's greatest squads. Simulate a 7-match
-          tournament and see if your XI can go the distance — unbeaten.
-        </p>
+          <div className="hero-actions">
+            <Link to="/draft" className="btn btn-primary btn-lg">
+              Kick Off <span aria-hidden="true">→</span>
+            </Link>
+            <Link to="/login" className="btn btn-ghost btn-lg">
+              Save your career
+            </Link>
+          </div>
 
-        <div className="hero-actions">
-          <Link to="/draft" className="btn btn-primary btn-lg">
-            Play Now — No Sign Up →
-          </Link>
-          <Link to="/login" className="btn btn-ghost btn-lg">
-            Log in to save progress
-          </Link>
+          <div className="hero-badges">
+            <span className="hero-feature-chip"><span>01</span> Historic squads</span>
+            <span className="hero-feature-chip"><span>02</span> Position-locked picks</span>
+            <span className="hero-feature-chip"><span>03</span> Knockout glory</span>
+          </div>
         </div>
 
-        <div className="hero-badges">
-          <span className="badge badge-gold">🏆 Play vs AI Bracket</span>
-          <span className="badge badge-green">🔗 Chemistry Engine</span>
-          <span className="badge badge-gold">⚡ Real-Time PvP</span>
-        </div>
       </div>
 
-      {/* Scroll indicator */}
       <div className="hero-scroll" aria-hidden="true">
         <span className="hero-scroll-arrow">↓</span>
       </div>
@@ -181,7 +179,6 @@ function FeaturesSection() {
 /* ── STATS ─────────────────────────────────────────── */
 function StatsSection() {
   const ref = useScrollReveal()
-  const refs = stats.map(() => useCountUp)
 
   return (
     <section className="section stats-section" ref={ref}>
@@ -204,28 +201,5 @@ function StatItem({ stat, delay }) {
       <span className="stat-suffix">{stat.end >= 9000 ? '+' : ''}</span>
       <p className="stat-label">{stat.label}</p>
     </div>
-  )
-}
-
-/* ── CTA ───────────────────────────────────────────── */
-function CTASection() {
-  const ref = useScrollReveal()
-  return (
-    <section className="section cta-section" ref={ref}>
-      <div className="shell cta-inner">
-        <div className="cta-glow" aria-hidden="true" />
-        <p className="eyebrow reveal">Ready?</p>
-        <h2 className="cta-title reveal reveal-delay-1">
-          Build your XI.<br />Chase the 7–0.
-        </h2>
-        <p className="cta-body reveal reveal-delay-2">
-          Free to play. No credit card. Just football knowledge and a bit of luck.
-        </p>
-        <div className="cta-actions reveal reveal-delay-3">
-          <Link to="/draft"    className="btn btn-primary btn-lg">Play Now — It's Free</Link>
-          <Link to="/register" className="btn btn-outline  btn-lg">Create Account</Link>
-        </div>
-      </div>
-    </section>
   )
 }

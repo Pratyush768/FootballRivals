@@ -34,10 +34,11 @@ async function seedSquads() {
       }
     })
 
-  await Squad.deleteMany({})
-  const inserted = await Squad.insertMany(docs)
+  await Squad.bulkWrite(docs.map(doc => ({
+    replaceOne: { filter: { cupId: doc.cupId }, replacement: doc, upsert: true },
+  })))
 
-  console.log(`✅  Seeded ${inserted.length} squads, ${inserted.reduce((n, s) => n + s.players.length, 0)} players total.`)
+  console.log(`✅  Seeded ${docs.length} squads and ${docs.reduce((n, squad) => n + squad.players.length, 0)} players.`)
   await mongoose.disconnect()
   process.exit(0)
 }

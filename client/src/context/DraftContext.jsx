@@ -1,45 +1,82 @@
-import { createContext, useContext, useReducer } from 'react'
-import { worldCups, formations } from '../data/mockData'
+import { createContext, useContext, useEffect, useReducer } from 'react'
+import { worldCups, squads, formations } from '../data/mockData'
 
 const DraftContext = createContext(null)
 
 const INITIAL = {
   rolledCupIds: [],
   rolledSquads: null,  // full squad objects when fetched from the server DB; null = use local fallback data
+  hasPendingDraw: false,
   formation: '4-3-3',
   slots: {},       // slotId → player
   style: 'balanced',
 }
 
+const DRAFTABLE_CUPS = worldCups.filter(cup => (squads[cup.id]?.players.length ?? 0) >= 11)
+
+function getInitialState() {
+  try {
+    const saved = JSON.parse(localStorage.getItem('dreamxi-draft'))
+    if (saved && formations[saved.formation] && saved.slots && typeof saved.slots === 'object') {
+      const { drawnForSlotId: oldDrawnForSlotId, ...savedState } = saved
+      const rolledSquads = Array.isArray(saved.rolledSquads) ? saved.rolledSquads.slice(0, 1) : null
+      const savedCupId = saved.rolledCupIds?.[0] || rolledSquads?.[0]?.id
+      const savedPlayers = rolledSquads?.[0]?.players || squads[savedCupId]?.players
+      const cupId = savedPlayers?.length >= 11 ? savedCupId : null
+      const validSlotIds = new Set(formations[saved.formation].map(slot => slot.id))
+      const slots = Object.fromEntries(Object.entries(saved.slots).filter(([slotId, player]) => {
+        const slot = formations[saved.formation].find(item => item.id === slotId)
+        return validSlotIds.has(slotId) && player?.id && player?.cupId && player.position === slot?.label
+      }))
+      return {
+        ...INITIAL,
+        ...savedState,
+        rolledCupIds: cupId ? [cupId] : [],
+        rolledSquads: cupId ? rolledSquads : null,
+        hasPendingDraw: cupId ? (saved.hasPendingDraw ?? Boolean(oldDrawnForSlotId)) : false,
+        slots,
+      }
+    }
+  } catch { /* ignore invalid saved draft */ }
+  return INITIAL
+}
+
 function reducer(state, action) {
   switch (action.type) {
     case 'ROLL': {
-      const shuffled = [...worldCups].sort(() => Math.random() - 0.5)
-      // NOTE: previously this also did `slots: {}`, which wiped every player
-      // you'd already picked any time you rolled again. Players you've
-      // already locked in stay locked in — rolling only refreshes which
-      // squads are available for the shirts you haven't filled yet.
-      return { ...state, rolledCupIds: shuffled.slice(0, 3).map(c => c.id), rolledSquads: null }
+      const previousCupId = state.rolledCupIds[0]
+      const nextPool = DRAFTABLE_CUPS.filter(cup => cup.id !== previousCupId)
+      const pool = nextPool.length ? nextPool : DRAFTABLE_CUPS
+      const cup = pool[Math.floor(Math.random() * pool.length)]
+      return {
+        ...state,
+        rolledCupIds: cup ? [cup.id] : [],
+        rolledSquads: null,
+        hasPendingDraw: Boolean(cup),
+      }
     }
     case 'ROLL_RESULT': {
-      // Same as ROLL, but used when squads come from the server (real
-      // player database) instead of the local fallback data.
-      return { ...state, rolledCupIds: action.cupIds, rolledSquads: action.squads }
+      const squad = action.squads?.[0]
+      const cupId = squad?.id || action.cupIds?.[0]
+      if (!cupId || !squad?.players?.length || squad.players.length < 11 || cupId === state.rolledCupIds[0]) return state
+      return {
+        ...state,
+        rolledCupIds: [cupId],
+        rolledSquads: squad ? [squad] : null,
+        hasPendingDraw: true,
+      }
     }
     case 'CLEAR_TEAM': {
-      return { ...state, slots: {} }
+      return { ...state, rolledCupIds: [], rolledSquads: null, slots: {}, hasPendingDraw: false }
     }
     case 'ASSIGN': {
-      // Position lock: a player can only fill a shirt matching their exact
-      // position (e.g. an ST can only go in an ST slot). This is a
-      // defense-in-depth check — the picker UI already only lists eligible
-      // players — so a mismatched assignment is silently ignored rather
-      // than allowed through.
-      const slotDef = formations[state.formation]?.find(s => s.id === action.slotId)
-      if (slotDef && action.player?.position !== slotDef.label) {
-        return state
-      }
-      return { ...state, slots: { ...state.slots, [action.slotId]: action.player } }
+      const selectedCupId = state.rolledCupIds[0]
+      const slot = formations[state.formation].find(item => item.id === action.slotId)
+      const playerAlreadyPicked = Object.values(state.slots).some(player => player.id === action.player?.id)
+      const selectedPlayers = state.rolledSquads?.[0]?.players || squads[selectedCupId]?.players || []
+      const playerIsInSelectedSquad = selectedPlayers.some(player => player.id === action.player?.id)
+      if (!selectedCupId || !state.hasPendingDraw || !slot || state.slots[action.slotId] || action.player?.cupId !== selectedCupId || action.player?.position !== slot.label || !playerIsInSelectedSquad || playerAlreadyPicked) return state
+      return { ...state, slots: { ...state.slots, [action.slotId]: action.player }, hasPendingDraw: false }
     }
     case 'CLEAR_SLOT': {
       const next = { ...state.slots }
@@ -47,7 +84,7 @@ function reducer(state, action) {
       return { ...state, slots: next }
     }
     case 'SET_FORMATION':
-      return { ...state, formation: action.formation, slots: {} }
+      return { ...state, formation: action.formation, slots: {}, hasPendingDraw: false }
     case 'SET_STYLE':
       return { ...state, style: action.style }
     case 'RESET':
@@ -58,11 +95,23 @@ function reducer(state, action) {
 }
 
 export function DraftProvider({ children }) {
-  const [state, dispatch] = useReducer(reducer, INITIAL)
+  const [state, dispatch] = useReducer(reducer, undefined, getInitialState)
+
+  useEffect(() => {
+    try { localStorage.setItem('dreamxi-draft', JSON.stringify(state)) } catch { /* ignore storage errors */ }
+  }, [state])
 
   const slotIds     = formations[state.formation].map(s => s.id)
   const filledCount = slotIds.filter(id => state.slots[id]).length
   const isComplete  = filledCount === slotIds.length
+  const lineupPayload = {
+    formation: state.formation,
+    slots: slotIds.map(slotId => ({
+      slotId,
+      cupId: state.slots[slotId]?.cupId,
+      playerId: state.slots[slotId]?.id,
+    })),
+  }
   const avgRating   = isComplete
     ? Math.round(Object.values(state.slots).reduce((s, p) => s + p.rating, 0) / slotIds.length)
     : null
@@ -98,7 +147,7 @@ export function DraftProvider({ children }) {
   return (
     <DraftContext.Provider value={{
       state, dispatch, slotIds, filledCount, totalSlots: slotIds.length,
-      isComplete, avgRating, chemistry, chemistryTier,
+      isComplete, avgRating, chemistry, chemistryTier, lineupPayload,
     }}>
       {children}
     </DraftContext.Provider>

@@ -1,22 +1,27 @@
 import Team from '../models/Team.js'
 import { asyncHandler } from '../utils/asyncHandler.js'
+import { resolveLineup, TACTICS } from '../services/teamService.js'
 
 // POST /api/draft — save a completed XI
 export const saveTeam = asyncHandler(async (req, res) => {
-  const { name, formation, tactic, captainId, slots, chemistry } = req.body
-
-  if (!slots || slots.length !== 11) {
-    return res.status(400).json({ message: 'A team must have exactly 11 players.' })
+  const { name, formation = '4-3-3', tactic = 'balanced', captainId } = req.body
+  const lineup = await resolveLineup(req.body)
+  if (!TACTICS.includes(tactic)) return res.status(400).json({ message: 'Choose a supported tactic.' })
+  if (name !== undefined && (typeof name !== 'string' || !name.trim() || name.trim().length > 40)) {
+    return res.status(400).json({ message: 'Team name must contain 1 to 40 characters.' })
+  }
+  if (captainId && !lineup.players.some(player => player.playerId === captainId)) {
+    return res.status(400).json({ message: 'Captain must be one of the selected players.' })
   }
 
   const team = await Team.create({
     userId:    req.user.sub,
-    name:      name || 'My Dream XI',
-    formation: formation || '4-3-3',
-    tactic:    tactic    || 'balanced',
+    name:      name?.trim() || 'My Dream XI',
+    formation,
+    tactic,
     captainId: captainId || null,
-    slots,
-    chemistry: chemistry ?? 0,
+    slots: lineup.slots,
+    chemistry: lineup.chemistry,
   })
 
   res.status(201).json({ team })

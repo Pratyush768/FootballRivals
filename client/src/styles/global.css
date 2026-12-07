@@ -16,7 +16,7 @@ body {
 /* Pitch stripe background pattern used across pages */
 body {
   background-image:
-    radial-gradient(ellipse at 50% -5%, rgba(26,60,34,0.8) 0%, transparent 60%);
+    radial-gradient(ellipse at 50% -5%, color-mix(in srgb, var(--gold) 13%, transparent) 0%, transparent 60%);
 }
 
 a { color: inherit; text-decoration: none; }
@@ -51,34 +51,33 @@ ul, ol { list-style: none; }
   align-items: center;
   justify-content: center;
   gap: var(--space-2);
-  padding: 13px 28px;
-  border-radius: var(--radius-full);
+  padding: 12px 26px;
+  border-radius: var(--radius-md);
   font-size: 15px;
-  font-weight: 700;
+  font-weight: 600;
   border: 1.5px solid transparent;
-  transition: transform 0.16s var(--ease-bounce), box-shadow 0.18s var(--ease),
+  transition: transform 0.18s var(--ease), box-shadow 0.18s var(--ease),
               background 0.18s var(--ease), border-color 0.18s var(--ease);
   white-space: nowrap;
 }
-.btn:active:not(:disabled) { transform: scale(0.94); }
 .btn:focus-visible {
-  outline: 2px solid var(--lime);
+  outline: 2px solid var(--gold);
   outline-offset: 3px;
 }
 .btn:disabled { opacity: 0.45; pointer-events: none; }
 
-/* Primary — now the playful lime pop, gold reserved for accents/legends */
+/* Primary — gold fill */
 .btn-primary {
-  background: var(--lime);
-  color: #10240a;
-  border-color: var(--lime);
+  background: var(--gold);
+  color: var(--accent-ink);
+  border-color: var(--gold);
   animation: pulse-glow 2.4s ease infinite;
 }
 .btn-primary:hover {
-  background: var(--lime-light);
-  border-color: var(--lime-light);
-  transform: translateY(-2px) scale(1.03) rotate(-0.5deg);
-  box-shadow: 0 8px 26px var(--lime-glow);
+  background: var(--gold-light);
+  border-color: var(--gold-light);
+  transform: translateY(-2px);
+  box-shadow: 0 6px 24px color-mix(in srgb, var(--gold) 38%, transparent);
   animation: none;
 }
 
@@ -123,18 +122,18 @@ ul, ol { list-style: none; }
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  transition: transform 0.2s var(--ease-bounce), border-color 0.2s var(--ease),
+  transition: transform 0.2s var(--ease), border-color 0.2s var(--ease),
               box-shadow 0.2s var(--ease);
 }
 .card:hover {
   border-color: var(--border-hover);
-  transform: translateY(-4px) scale(1.01);
+  transform: translateY(-3px);
   box-shadow: var(--shadow-md);
 }
 
 /* Glass card */
 .card-glass {
-  background: rgba(18, 38, 25, 0.65);
+  background: color-mix(in srgb, var(--surface) 72%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
   border: 1px solid var(--border);
@@ -171,7 +170,7 @@ ul, ol { list-style: none; }
 }
 .input-error {
   border-color: var(--red) !important;
-  box-shadow: 0 0 0 3px rgba(193,68,60,0.15) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--red) 18%, transparent) !important;
 }
 .error-text {
   font-size: 12px;
@@ -200,10 +199,9 @@ ul, ol { list-style: none; }
   font-weight: 600;
   letter-spacing: 0.08em;
 }
-.badge-gold { background: rgba(212,175,55,0.15); color: var(--gold); border: 1px solid var(--gold-dim); }
-.badge-green { background: rgba(58,140,92,0.15); color: var(--green-accent); border: 1px solid rgba(58,140,92,0.3); }
-.badge-red { background: var(--red-dim); color: var(--red); border: 1px solid rgba(193,68,60,0.3); }
-.badge-lime { background: var(--lime-glow); color: var(--lime); border: 1px solid var(--lime-dim); }
+.badge-gold { background: var(--gold-glow); color: var(--gold); border: 1px solid var(--gold-dim); }
+.badge-green { background: color-mix(in srgb, var(--green-accent) 13%, transparent); color: var(--green-accent); border: 1px solid color-mix(in srgb, var(--green-accent) 34%, transparent); }
+.badge-red { background: var(--red-dim); color: var(--red); border: 1px solid color-mix(in srgb, var(--red) 34%, transparent); }
 
 /* ── Scroll reveal ───────────────────────────────── */
 .reveal {
@@ -242,8 +240,8 @@ ul, ol { list-style: none; }
   50%       { transform: translateY(-10px); }
 }
 @keyframes pulse-glow {
-  0%, 100% { box-shadow: 0 0 0 0 var(--lime-glow); }
-  50%       { box-shadow: 0 0 0 10px rgba(156,242,60,0); }
+  0%, 100% { box-shadow: 0 0 0 0 var(--gold-glow); }
+  50%       { box-shadow: 0 0 0 10px transparent; }
 }
 @keyframes spin {
   to { transform: rotate(360deg); }
@@ -267,26 +265,6 @@ ul, ol { list-style: none; }
 @keyframes pitch-scroll {
   from { background-position: 0 0; }
   to   { background-position: 0 80px; }
-}
-/* Position-agnostic pop — combine with the element's own translate via
-   a wrapping scale, so it's safe on elements centered with translate(-50%,-50%)
-   or translateX(-50%) alike. Apply with transform-origin: center. */
-@keyframes pop-in {
-  0%   { scale: 0.4; rotate: -8deg; opacity: 0; }
-  60%  { scale: 1.12; rotate: 3deg; opacity: 1; }
-  100% { scale: 1; rotate: 0deg; opacity: 1; }
-}
-@keyframes wiggle {
-  0%, 100% { transform: rotate(0deg); }
-  25%      { transform: rotate(-4deg); }
-  75%      { transform: rotate(4deg); }
-}
-/* Uses the independent `translate` property (not `transform`) so it composes
-   safely with any element's own transform (e.g. translate(-50%,-50%) for
-   absolutely-centered pitch slots) without one overriding the other. */
-@keyframes idle-bob {
-  0%, 100% { translate: 0 0; }
-  50%      { translate: 0 -4px; }
 }
 
 /* ── Scrollbar ───────────────────────────────────── */

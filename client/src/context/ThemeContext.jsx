@@ -1,14 +1,15 @@
 import { createContext, useContext, useEffect, useState } from 'react'
 
 const ThemeContext = createContext(null)
+const THEME_STORAGE_KEY = 'dreamxi-theme-v2'
 
 function getInitialTheme() {
   try {
-    const saved = localStorage.getItem('dreamxi-theme')
+    const saved = localStorage.getItem(THEME_STORAGE_KEY)
     if (saved === 'light' || saved === 'dark') return saved
     if (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) return 'light'
   } catch { /* ignore */ }
-  return 'dark'
+  return 'light'
 }
 
 export function ThemeProvider({ children }) {
@@ -16,7 +17,7 @@ export function ThemeProvider({ children }) {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme)
-    try { localStorage.setItem('dreamxi-theme', theme) } catch { /* ignore */ }
+    try { localStorage.setItem(THEME_STORAGE_KEY, theme) } catch { /* ignore */ }
   }, [theme])
 
   const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'))

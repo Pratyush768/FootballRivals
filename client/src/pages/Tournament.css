@@ -52,13 +52,11 @@
 .bracket-node-label { font-size: 11px; letter-spacing: 0.04em; color: var(--text-muted); font-weight: 600; }
 .bracket-node-score { font-family: var(--font-display); font-size: 15px; color: var(--text); }
 
-.bracket-won { border-style: solid; border-color: var(--green-accent); background: rgba(58,140,92,0.08); }
+.bracket-won { border-style: solid; border-color: var(--green-accent); background: color-mix(in srgb, var(--green-accent) 9%, transparent); }
 .bracket-won .bracket-node-dot { background: var(--green-accent); }
 .bracket-lost { border-style: solid; border-color: var(--red); background: var(--red-dim); }
 .bracket-lost .bracket-node-dot { background: var(--red); }
 .bracket-current { box-shadow: 0 0 0 3px var(--gold-glow); border-color: var(--gold); }
-.bracket-live .bracket-node-dot { background: var(--red); animation: live-blink 1s ease-in-out infinite; }
-@keyframes live-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
 
 /* ── Kickoff ──────────────────────────────────────── */
 .tourney-kickoff {
@@ -100,7 +98,7 @@
   font-weight: 700;
   font-size: 15px;
 }
-.tourney-outcome-win  { background: rgba(58,140,92,0.14); color: var(--green-accent); }
+.tourney-outcome-win  { background: color-mix(in srgb, var(--green-accent) 16%, transparent); color: var(--green-accent); }
 .tourney-outcome-loss { background: var(--red-dim); color: var(--red); }
 
 .tourney-actions {

@@ -28,6 +28,21 @@ npm run dev                 # starts on http://localhost:5173
 - Dev: `http://localhost:5000/api`
 - Health check: `GET /health`
 
+## Root Scripts
+
+Install dependencies in `client` and `server` using the Quick Start steps, then use these shortcuts from the project root:
+
+```bash
+npm run dev          # frontend
+npm run dev:server   # backend
+npm run build        # production frontend build
+npm test             # backend tests
+```
+
+Tests require `MONGO_TEST_URI` to point to a dedicated MongoDB database whose name ends in `_test`. The test suite does not use `MONGO_URI` or drop the whole database. Do not point `MONGO_TEST_URI` at production data.
+
+Player vs Player is planned and is not playable yet. The current release supports solo drafting, Quick Sim, and the AI knockout tournament.
+
 ## Recent fixes (this update)
 
 - **Player database** — players now live in a real `squads` collection in

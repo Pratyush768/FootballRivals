@@ -114,7 +114,7 @@
 
 .achievement-earned {
   border-color: var(--gold-dim);
-  background: linear-gradient(135deg, var(--surface), rgba(212,175,55,0.08));
+  background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--gold) 11%, var(--surface)));
   box-shadow: var(--shadow-gold);
 }
 .achievement-locked { opacity: 0.5; }

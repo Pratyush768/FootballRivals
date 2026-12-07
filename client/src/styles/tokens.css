@@ -1,39 +1,29 @@
 :root {
   /* ── Colours ─────────────────────────────── */
-  /* Refined palette: gold and lime used to be two competing warm-yellow
-     tones fighting each other. Gold is now a cleaner amber (reserved for
-     legends/ratings/trophies) and the "lime" accent is now an emerald
-     green — same variable names as before so nothing else needs to
-     change, just what they render as. */
-  --bg:           #0a1310;
-  --surface:      #101f19;
-  --surface-2:    #14281f;
-  --surface-3:    #1a3427;
-  --border:       rgba(244, 241, 234, 0.08);
-  --border-hover: rgba(244, 241, 234, 0.16);
+  --bg:           #211f19;
+  --surface:      #2c2922;
+  --surface-2:    #38342a;
+  --surface-3:    #4a4538;
+  --border:       rgba(243, 238, 223, 0.14);
+  --border-hover: rgba(243, 238, 223, 0.28);
 
-  --gold:         #e0b24a;
-  --gold-light:   #f0c968;
-  --gold-dim:     #9c7f2e;
-  --gold-glow:    rgba(224, 178, 74, 0.20);
+  --gold:         #d0a247;
+  --gold-light:   #e2bd66;
+  --gold-dim:     #987535;
+  --gold-glow:    rgba(208, 162, 71, 0.16);
+  --accent-ink:   #211f19;
 
-  /* Primary accent — emerald green, used for pop, energy, CTAs */
-  --lime:         #2FD180;
-  --lime-light:   #52E39A;
-  --lime-dim:     #1F9A5C;
-  --lime-glow:    rgba(47, 209, 128, 0.22);
+  --text:         #f3eedf;
+  --text-muted:   #c6bdab;
+  --text-dim:     #a39a88;
 
-  --text:         #f5f7f4;
-  --text-muted:   #a3b8a8;
-  --text-dim:     #64806c;
+  --green-accent: #82a77b;
+  --red:          #ef684a;
+  --red-dim:      rgba(239, 104, 74, 0.16);
 
-  --green-accent: #2f9962;
-  --red:          #e2483d;
-  --red-dim:      rgba(226, 72, 61, 0.15);
-
-  --pitch:        #16301f;
-  --pitch-alt:    #143a20;
-  --pitch-line:   rgba(255,255,255,0.07);
+  --pitch:        #285438;
+  --pitch-alt:    #326746;
+  --pitch-line:   rgba(239, 249, 237, 0.62);
 
   /* ── Typography ──────────────────────────── */
   --font-display: 'Bebas Neue', 'Arial Narrow', sans-serif;
@@ -50,11 +40,11 @@
   --space-8: 64px;
   --space-9: 96px;
 
-  /* ── Radius — extra rounded / playful ────── */
-  --radius-sm: 10px;
-  --radius-md: 16px;
-  --radius-lg: 24px;
-  --radius-xl: 32px;
+  /* ── Radius ──────────────────────────────── */
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
   --radius-full: 9999px;
 
   /* ── Layout ──────────────────────────────── */
@@ -62,10 +52,10 @@
   --navbar-h: 68px;
 
   /* ── Shadows ─────────────────────────────── */
-  --shadow-sm: 0 2px 8px rgba(0,0,0,0.3);
-  --shadow-md: 0 4px 24px rgba(0,0,0,0.4);
-  --shadow-lg: 0 8px 48px rgba(0,0,0,0.5);
-  --shadow-gold: 0 0 24px rgba(224,178,74,0.22);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.22);
+  --shadow-md: 0 4px 24px rgba(0, 0, 0, 0.3);
+  --shadow-lg: 0 8px 48px rgba(0, 0, 0, 0.38);
+  --shadow-gold: 0 0 24px rgba(208, 162, 71, 0.17);
 
   /* ── Transitions ─────────────────────────── */
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
@@ -76,39 +66,35 @@
    Toggled via document.documentElement[data-theme="light"]
 ──────────────────────────────────────────────── */
 :root[data-theme='light'] {
-  --bg:           #f5f3ec;
-  --surface:      #ffffff;
-  --surface-2:    #f0ede4;
-  --surface-3:    #e7e2d5;
-  --border:       rgba(20, 30, 22, 0.10);
-  --border-hover: rgba(20, 30, 22, 0.22);
+  --bg:           #f3eedf;
+  --surface:      #fffdf7;
+  --surface-2:    #f6f1e5;
+  --surface-3:    #e9e1d0;
+  --border:       rgba(40, 35, 25, 0.18);
+  --border-hover: rgba(40, 35, 25, 0.34);
 
-  --gold:         #a3791f;
-  --gold-light:   #c4931f;
-  --gold-dim:     #cbb066;
-  --gold-glow:    rgba(163, 121, 31, 0.16);
+  --gold:         #a87c25;
+  --gold-light:   #c3983d;
+  --gold-dim:     #8f7035;
+  --gold-glow:    rgba(168, 124, 37, 0.12);
+  --accent-ink:   #211e17;
 
-  --lime:         #1F9A5C;
-  --lime-light:   #2FB56E;
-  --lime-dim:     #8fd4ae;
-  --lime-glow:    rgba(31, 154, 92, 0.18);
+  --text:         #211f19;
+  --text-muted:   #625c4f;
+  --text-dim:     #8a8170;
 
-  --text:         #17231a;
-  --text-muted:   #4c5c50;
-  --text-dim:     #8a988d;
+  --green-accent: #34754d;
+  --red:          #e8492d;
+  --red-dim:      rgba(232, 73, 45, 0.12);
 
-  --green-accent: #1f7a44;
-  --red:          #b23b30;
-  --red-dim:      rgba(178, 59, 48, 0.12);
+  --pitch:        #3b8b52;
+  --pitch-alt:    #4b9b61;
+  --pitch-line:   rgba(239, 249, 237, 0.72);
 
-  --pitch:        #d7ead8;
-  --pitch-alt:    #c9e2cb;
-  --pitch-line:   rgba(20, 30, 22, 0.14);
-
-  --shadow-sm: 0 2px 8px rgba(20,30,22,0.08);
-  --shadow-md: 0 4px 24px rgba(20,30,22,0.10);
-  --shadow-lg: 0 8px 48px rgba(20,30,22,0.14);
-  --shadow-gold: 0 0 24px rgba(163,121,31,0.18);
+  --shadow-sm: 0 2px 8px rgba(40, 35, 25, 0.08);
+  --shadow-md: 0 8px 28px rgba(40, 35, 25, 0.12);
+  --shadow-lg: 0 14px 52px rgba(40, 35, 25, 0.16);
+  --shadow-gold: 0 0 22px rgba(168, 124, 37, 0.12);
 }
 
 :root, :root[data-theme='light'] {

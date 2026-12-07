@@ -4,123 +4,176 @@ import { useDraft } from '../context/DraftContext'
 import { squads, formations } from '../data/mockData'
 import DiceRoller from '../components/game/DiceRoller'
 import FormationPitch from '../components/game/FormationPitch'
-import PlayerCard from '../components/game/PlayerCard'
 import './Draft.css'
 
 const FORMATION_OPTIONS = ['4-3-3', '4-4-2', '4-2-3-1']
+const ATTACK_POSITIONS = new Set(['ST', 'CF', 'LW', 'RW', 'AM', 'CM'])
+const DEFENSE_POSITIONS = new Set(['GK', 'CB', 'LB', 'RB', 'LWB', 'RWB'])
 
 export default function Draft() {
   const { state, dispatch, filledCount, totalSlots, isComplete, chemistry, chemistryTier } = useDraft()
-  const [activeSlotId, setActiveSlotId] = useState(null)
+  const [isRolling, setIsRolling] = useState(false)
   const navigate = useNavigate()
 
-  // All available players from rolled squads, excluding already-picked ones.
-  // Prefers squads fetched from the real database (state.rolledSquads);
-  // falls back to local data if the dice roll used the offline fallback.
+  const selectedSquad = useMemo(() => {
+    const cupId = state.rolledCupIds[0]
+    if (!cupId) return null
+
+    const loadedSquad = state.rolledSquads?.find(squad => squad.id === cupId)
+    if (loadedSquad) return { cupId, ...loadedSquad }
+
+    return squads[cupId] ? { cupId, ...squads[cupId] } : null
+  }, [state.rolledCupIds, state.rolledSquads])
+
   const takenIds = useMemo(
-    () => new Set(Object.values(state.slots).map(p => p.id)),
+    () => new Set(Object.values(state.slots).map(player => player.id)),
     [state.slots]
   )
+
+  const openSlotsByPosition = useMemo(() => {
+    const slotsByPosition = new Map()
+    formations[state.formation].forEach(slot => {
+      if (state.slots[slot.id]) return
+      const openSlots = slotsByPosition.get(slot.label) || []
+      slotsByPosition.set(slot.label, [...openSlots, slot])
+    })
+    return slotsByPosition
+  }, [state.formation, state.slots])
+
   const availablePlayers = useMemo(() => {
-    const source = state.rolledSquads
-      ? state.rolledSquads.map(s => ({ cupId: s.id, team: s.team, flag: s.flag, year: s.year, players: s.players }))
-      : state.rolledCupIds.map(cupId => squads[cupId] && { cupId, ...squads[cupId] }).filter(Boolean)
+    if (!selectedSquad || !state.hasPendingDraw) return []
+    return selectedSquad.players.map(player => ({
+      ...player,
+      cupId: selectedSquad.cupId,
+      cupFlag: selectedSquad.flag,
+      cupYear: selectedSquad.year,
+      team: selectedSquad.team,
+    })).filter(player => !takenIds.has(player.id))
+  }, [selectedSquad, state.hasPendingDraw, takenIds])
 
-    return source.flatMap(squad =>
-      squad.players.map(p => ({ ...p, cupFlag: squad.flag, cupYear: squad.year, team: squad.team }))
-    ).filter(p => !takenIds.has(p.id))
-  }, [state.rolledCupIds, state.rolledSquads, takenIds])
-
-  // The shirt currently selected on the pitch, e.g. { id:'ST', label:'ST', ... }
-  const activeSlotDef = useMemo(
-    () => activeSlotId ? formations[state.formation].find(s => s.id === activeSlotId) : null,
-    [activeSlotId, state.formation]
-  )
-
-  // Position lock: only players whose exact position matches the shirt's
-  // label are eligible — an ST can only fill an ST shirt, never any other
-  // spot on the pitch.
-  const eligiblePlayers = useMemo(() => {
-    if (!activeSlotDef) return []
-    return availablePlayers.filter(p => p.position === activeSlotDef.label)
-  }, [availablePlayers, activeSlotDef])
-
-  // AI suggestion — highest-rated player among the eligible (position-matching) pool
   const suggestion = useMemo(() => {
-    if (!eligiblePlayers.length) return null
-    return eligiblePlayers.reduce((best, p) => p.rating > best.rating ? p : best)
-  }, [eligiblePlayers])
+    const matching = availablePlayers.filter(player => openSlotsByPosition.has(player.position))
+    if (!matching.length) return null
+    return matching
+      .reduce((best, player) => player.rating > best.rating ? player : best)
+  }, [availablePlayers, openSlotsByPosition])
+
+  const lineupPlayers = formations[state.formation].flatMap(slot => {
+    const player = state.slots[slot.id]
+    return player ? [{ slot, player }] : []
+  })
+  const averageRating = players => players.length
+    ? Math.round(players.reduce((total, { player }) => total + player.rating, 0) / players.length)
+    : 0
+  const teamRating = averageRating(lineupPlayers)
+  const attackRating = averageRating(lineupPlayers.filter(({ slot }) => ATTACK_POSITIONS.has(slot.label)))
+  const defenseRating = averageRating(lineupPlayers.filter(({ slot }) => DEFENSE_POSITIONS.has(slot.label)))
 
   function handlePick(player) {
-    if (!activeSlotId) return
-    dispatch({ type: 'ASSIGN', slotId: activeSlotId, player })
-    setActiveSlotId(null)
+    if (isRolling || !state.hasPendingDraw) return
+    const slot = openSlotsByPosition.get(player.position)?.[0]
+    if (!slot) return
+    dispatch({ type: 'ASSIGN', slotId: slot.id, player })
   }
 
   function handleSlotClick(slotId) {
-    // If slot already filled, clear it on click
-    if (state.slots[slotId]) {
-      dispatch({ type: 'CLEAR_SLOT', slotId })
-      return
+    if (isRolling) return
+    if (state.slots[slotId]) dispatch({ type: 'CLEAR_SLOT', slotId })
+  }
+
+  function handleFormationChange(formation) {
+    if (isRolling || formation === state.formation) return
+    if (filledCount > 0 && !window.confirm('Changing formation clears your current picks. Continue?')) return
+    dispatch({ type: 'SET_FORMATION', formation })
+  }
+
+  function handleClearTeam() {
+    if (window.confirm('Clear your whole squad and start over?')) {
+      dispatch({ type: 'CLEAR_TEAM' })
     }
-    setActiveSlotId(prev => prev === slotId ? null : slotId)
   }
 
   return (
-    <div className="draft-page">
+    <main className={`draft-page ${isComplete ? 'draft-complete' : ''}`}>
       <div className="shell draft-shell">
-
-        {/* Header */}
-        <div className="draft-header">
-          <div>
-            <h1 className="draft-title">Build Your XI</h1>
-            <p className="draft-sub">Roll for squads → select a shirt → pick a player</p>
+        <header className="draft-header">
+          <div className="draft-heading-copy">
+            <span className="eyebrow">The squad builder</span>
+            <h1 className="draft-title">Build your <span>Dream XI</span></h1>
+            <p className="draft-sub">Roll to reveal 11 players, choose one, then roll again for a different team. Players stay in their listed positions.</p>
           </div>
-          <div className="draft-progress">
-            <div className="progress-bar">
-              <div
-                className="progress-fill"
-                style={{ width: `${(filledCount / totalSlots) * 100}%` }}
-              />
+        </header>
+
+        <div className="draft-layout">
+          <aside className="draft-controls" aria-label="Lineup controls">
+            <div className="draft-progress-card" aria-label={`${filledCount} of ${totalSlots} players selected`}>
+              <div className="draft-progress-top">
+                <span className="draft-progress-kicker">{isComplete ? 'Lineup complete' : 'Your lineup'}</span>
+                <strong>{String(filledCount).padStart(2, '0')}<span> / {totalSlots}</span></strong>
+              </div>
+              <div className="progress-bar" aria-hidden="true">
+                <div className="progress-fill" style={{ width: `${(filledCount / totalSlots) * 100}%` }} />
+              </div>
+              <span className="progress-label">{isComplete ? 'Ready to play' : 'Players selected'}</span>
             </div>
-            <span className="progress-label">{filledCount} / {totalSlots} filled</span>
-          </div>
-        </div>
+            {isComplete ? (
+              <div className="draft-complete-actions">
+                <button className="draft-complete-button" onClick={() => navigate('/tournament')}>
+                  Simulate the cup <span aria-hidden="true">→</span>
+                </button>
+                <button className="draft-quick-button" onClick={() => navigate('/simulate')}>
+                  Quick simulation
+                </button>
+              </div>
+            ) : (
+              <>
+            <div className="draft-toolbar">
+              <div className="formation-control">
+                <div>
+                  <span className="toolbar-label">Formation</span>
+                  <span className="toolbar-hint">Choose your shape</span>
+                </div>
+                <div className="formation-selector" role="group" aria-label="Choose formation">
+                  {FORMATION_OPTIONS.map(formation => (
+                    <button
+                      key={formation}
+                      className={`formation-btn ${state.formation === formation ? 'formation-btn-active' : ''}`}
+                      onClick={() => handleFormationChange(formation)}
+                      disabled={isRolling}
+                      aria-pressed={state.formation === formation}
+                    >
+                      {formation}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {filledCount > 0 && (
+                <button className="btn btn-ghost btn-sm draft-clear-btn" onClick={handleClearTeam} disabled={isRolling}>
+                  Clear lineup
+                </button>
+              )}
+            </div>
+            <DiceRoller disabled={isComplete} onRollingChange={setIsRolling} />
+              </>
+            )}
+          </aside>
 
-        {/* Formation selector */}
-        <div className="formation-selector">
-          {FORMATION_OPTIONS.map(f => (
-            <button
-              key={f}
-              className={`formation-btn ${state.formation === f ? 'formation-btn-active' : ''}`}
-              onClick={() => dispatch({ type: 'SET_FORMATION', formation: f })}
-            >
-              {f}
-            </button>
-          ))}
-        </div>
+          <div className={`draft-workspace ${isRolling ? 'draft-workspace-locked' : ''}`}>
+          <section className="draft-roster-panel" aria-labelledby="roster-title">
+            <div className="panel-heading">
+              <div>
+                <span className="eyebrow">02 / Your roster</span>
+                <h2 id="roster-title">Starting XI</h2>
+              </div>
+              <span className="panel-count">{filledCount} of {totalSlots}</span>
+            </div>
 
-        {/* Dice */}
-        <DiceRoller />
-        {(filledCount > 0) && (
-          <button
-            className="btn btn-ghost btn-sm draft-clear-btn"
-            onClick={() => { if (window.confirm('Clear your whole squad and start over?')) dispatch({ type: 'CLEAR_TEAM' }) }}
-          >
-            🗑️ Clear Team
-          </button>
-        )}
+            <p className="picker-position-note">Choosing a player automatically fills an open shirt matching their listed position.</p>
+            <FormationPitch onSlotClick={handleSlotClick} disabled={isRolling} />
 
-        {/* Main body — pitch + picker */}
-        <div className="draft-body">
-          {/* Pitch */}
-          <div className="draft-pitch-col">
-            <FormationPitch onSlotClick={handleSlotClick} activeSlotId={activeSlotId} />
-
-            {/* Chemistry meter — unique feature */}
-            <div className="chemistry-meter" title="Chemistry rises when teammates played in the same World Cup squad, and legends spark extra links">
+            <div className="chemistry-meter" title="Chemistry rises when players share a World Cup squad; legends add extra links">
               <div className="chemistry-meter-head">
-                <span>🔗 Chemistry</span>
+                <span>Squad chemistry</span>
                 <span className="chemistry-meter-tier">{chemistryTier}</span>
               </div>
               <div className="chemistry-meter-bar">
@@ -131,70 +184,100 @@ export default function Draft() {
 
             {isComplete && (
               <div className="draft-cta-row">
-                <button
-                  className="btn btn-primary draft-simulate-btn"
-                  onClick={() => navigate('/tournament')}
-                >
-                  🏆 Play vs AI — Knockout →
+                <button className="btn btn-primary draft-simulate-btn" onClick={() => navigate('/tournament')} disabled={isRolling}>
+                  Enter knockout tournament <span aria-hidden="true">→</span>
                 </button>
-                <button
-                  className="btn btn-ghost draft-simulate-btn"
-                  onClick={() => navigate('/simulate')}
-                >
-                  Quick Sim (7 rounds) →
+                <button className="btn btn-ghost draft-simulate-btn" onClick={() => navigate('/simulate')} disabled={isRolling}>
+                  Run a quick simulation <span aria-hidden="true">→</span>
                 </button>
               </div>
             )}
-          </div>
+          </section>
 
-          {/* Player picker */}
-          <div className="draft-picker-col">
-            {!activeSlotId && !state.rolledCupIds.length && (
-              <div className="picker-empty">
-                <p>🎲</p>
-                <p>Roll the dice first to draw your squads.</p>
+          <section className="draft-picker-panel" aria-labelledby="picker-title">
+            <div className={`panel-heading picker-panel-heading${isComplete ? ' box-score-heading' : ''}`}>
+              <div>
+                <span className="eyebrow" id={isComplete ? 'picker-title' : undefined}>{isComplete ? `Box score · ${filledCount}/${totalSlots}` : '03 / Pick your players'}</span>
+                <h2 id={!isComplete ? 'picker-title' : undefined}>{isComplete ? 'Team rating' : 'Squad selection'}</h2>
               </div>
-            )}
-            {!activeSlotId && state.rolledCupIds.length > 0 && (
-              <div className="picker-empty">
-                <p>⬅️</p>
-                <p>Click a shirt on the pitch to select it, then pick a player here.</p>
+              {isComplete && <strong className="box-score-rating">{teamRating}</strong>}
+              {!isComplete && selectedSquad && <span className="panel-count">{availablePlayers.length} in this draw</span>}
+            </div>
+
+            {isComplete ? (
+              <div className="box-score">
+                <div className="box-score-summary">
+                  <div className="box-score-splits">
+                    <span><strong>{attackRating}</strong> Attack</span>
+                    <span><strong>{defenseRating}</strong> Defense</span>
+                  </div>
+                </div>
+                <div className="box-score-list">
+                  {lineupPlayers.map(({ slot, player }) => (
+                    <div className="box-score-row" key={slot.id}>
+                      <span className="box-score-position">{slot.label}</span>
+                      <span className="box-score-player">{player.name}</span>
+                      <strong>{player.rating}</strong>
+                    </div>
+                  ))}
+                </div>
               </div>
-            )}
-            {activeSlotId && (
+            ) : !selectedSquad ? (
+              <div className="picker-empty">
+                <span className="picker-empty-icon" aria-hidden="true">01</span>
+                <h3>Roll to reveal players</h3>
+                <p>Roll the dice first. You’ll see one team’s players and choose one to add.</p>
+              </div>
+            ) : !state.hasPendingDraw ? (
+              <div className="picker-empty picker-empty-ready">
+                <span className="picker-empty-icon" aria-hidden="true">02</span>
+                <h3>Roll for the next player</h3>
+                <p>Your last draw is used. Roll again to reveal 11 players from a different team.</p>
+              </div>
+            ) : (
               <>
                 <div className="picker-header">
-                  <p className="picker-label">
-                    Picking for: <strong>{activeSlotDef?.label ?? activeSlotId}</strong>
-                    <span className="picker-lock-hint"> · only {activeSlotDef?.label} players are eligible for this shirt</span>
-                  </p>
+                  <div>
+                    <span className="picker-label">Choose one player</span>
+                    <strong>{selectedSquad.team} {selectedSquad.year}</strong>
+                  </div>
                   {suggestion && (
-                    <p className="picker-suggestion">🤖 AI suggests: <strong>{suggestion.name}</strong></p>
+                    <p className="picker-suggestion">Top fit <strong>{suggestion.name}</strong></p>
                   )}
                 </div>
-                {eligiblePlayers.length === 0 ? (
-                  <div className="picker-empty">
-                    <p>🚫</p>
-                    <p>No {activeSlotDef?.label} players in your rolled squads yet.</p>
-                    <p className="text-muted">Roll the dice again to draw fresh squads.</p>
+                <p className="picker-position-note">Players can only fill an open shirt with the same position. Unavailable players have no matching spot left.</p>
+                {availablePlayers.length > 0 && !availablePlayers.some(player => openSlotsByPosition.has(player.position)) && (
+                  <p className="picker-position-note">This team has no players for the positions still open. Roll again for a different team.</p>
+                )}
+                {availablePlayers.length ? (
+                  <div className="picker-grid">
+                    {availablePlayers.map(player => (
+                      <button
+                        key={player.id}
+                        type="button"
+                        className={`box-score-row picker-player-row${suggestion?.id === player.id ? ' picker-player-row-highlighted' : ''}`}
+                        onClick={() => handlePick(player)}
+                        disabled={isRolling || !openSlotsByPosition.has(player.position)}
+                        title={!openSlotsByPosition.has(player.position) ? `No open ${player.position} spot` : `Add ${player.name}`}
+                      >
+                        <span className="box-score-position">{player.position}</span>
+                        <span className="box-score-player">{player.name}</span>
+                        <strong>{player.rating}</strong>
+                      </button>
+                    ))}
                   </div>
                 ) : (
-                  <div className="picker-grid">
-                    {eligiblePlayers.map(player => (
-                      <PlayerCard
-                        key={player.id}
-                        player={player}
-                        onPick={handlePick}
-                        highlighted={suggestion?.id === player.id}
-                      />
-                    ))}
+                  <div className="picker-empty picker-empty-small">
+                    <h3>No unpicked players in this draw</h3>
+                    <p>Roll again for a different team to choose your next player.</p>
                   </div>
                 )}
               </>
             )}
+          </section>
           </div>
         </div>
       </div>
-    </div>
+    </main>
   )
 }
