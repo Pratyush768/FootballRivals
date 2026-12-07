@@ -9,12 +9,8 @@ import { apiLimiter }  from './middleware/rateLimiter.js'
 import { errorHandler } from './middleware/errorHandler.js'
 
 // Routes
-import authRouter        from './routes/auth.js'
 import squadsRouter      from './routes/squads.js'
-import draftRouter       from './routes/draft.js'
 import matchRouter       from './routes/match.js'
-import pvpRouter         from './routes/pvp.js'
-import leaderboardRouter from './routes/leaderboard.js'
 
 const app = express()
 
@@ -36,12 +32,8 @@ app.use('/api', apiLimiter)
 app.get('/health', (_, res) => res.json({ status: 'ok', time: new Date() }))
 
 // ── Routes ─────────────────────────────────────────
-app.use('/api/auth',        authRouter)
 app.use('/api/squads',      squadsRouter)
-app.use('/api/draft',       draftRouter)
 app.use('/api/match',       matchRouter)
-app.use('/api/pvp',         pvpRouter)
-app.use('/api/leaderboard', leaderboardRouter)
 
 // ── 404 ────────────────────────────────────────────
 app.use((req, res) => {

@@ -1,7 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { worldCups, squads } from '../../data/mockData'
 import { useDraft } from '../../context/DraftContext'
-import { api } from '../../lib/api'
 import './DiceRoller.css'
 
 const DRAW_POOL = worldCups.filter(cup => (squads[cup.id]?.players.length ?? 0) >= 11)
@@ -28,7 +27,6 @@ export default function DiceRoller({ disabled = false, onRollingChange }) {
   const { state, dispatch } = useDraft()
   const [rolling, setRolling] = useState(false)
   const [previewIndex, setPreviewIndex] = useState(0)
-  const [usingFallback, setUsingFallback] = useState(false)
   const previousCupId = state.rolledCupIds[0]
   const rollPool = useMemo(() => {
     const differentTeams = DRAW_POOL.filter(cup => cup.id !== previousCupId)
@@ -48,24 +46,12 @@ export default function DiceRoller({ disabled = false, onRollingChange }) {
 
     setRolling(true)
     onRollingChange?.(true)
-    setUsingFallback(false)
 
     const duration = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? 300 : 1400
-    const exclude = previousCupId ? `?exclude=${encodeURIComponent(previousCupId)}` : ''
-    const squadRequest = api.get(`/squads/roll${exclude}`)
-      .then(response => {
-        if (!Array.isArray(response.squads) || response.squads.length !== 1 || response.squads[0].id === previousCupId) {
-          throw new Error('The squad draw did not return exactly one team.')
-        }
-        return response.squads[0]
-      })
-      .catch(() => {
-        setUsingFallback(true)
-        return drawLocalSquad(rollPool)
-      })
 
     try {
-      const [squad] = await Promise.all([squadRequest, pause(duration)])
+      await pause(duration)
+      const squad = drawLocalSquad(rollPool)
       dispatch({
         type: 'ROLL_RESULT',
         cupIds: [squad.id],
@@ -149,9 +135,6 @@ export default function DiceRoller({ disabled = false, onRollingChange }) {
               ? `${selectedTeam.team} ${selectedTeam.year} was your last draw. Roll again to reveal a different team.`
               : 'Each roll reveals one team; your full lineup can mix teams.'}
         </p>
-        {usingFallback && !rolling && (
-          <p className="dice-fallback-note">Offline draw: using the built-in squad data.</p>
-        )}
       </div>
     </section>
   )

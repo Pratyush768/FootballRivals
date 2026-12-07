@@ -37,6 +37,7 @@ export const squads = {
       {id:'p19',name:'Cuciuffo',      number:2,  position:'RB',  rating:79, legend:false},
       {id:'p20',name:'Valdano',       number:11, position:'ST',  rating:86, legend:false},
       {id:'p21',name:'Maradona',      number:10, position:'CAM', rating:99, legend:true },
+      {id:'ar1986-pasculli',name:'Pedro Pasculli',number:9,position:'ST',rating:81,legend:false},
     ],
   },
   fr2018: {
@@ -52,6 +53,7 @@ export const squads = {
       {id:'p29',name:'Griezmann',     number:7,  position:'CAM', rating:90, legend:false},
       {id:'p30',name:'Mbappé',        number:10, position:'RW',  rating:94, legend:true },
       {id:'p31',name:'Giroud',        number:9,  position:'ST',  rating:83, legend:false},
+      {id:'fr2018-dembele',name:'Ousmane Dembélé',number:11,position:'LW',rating:84,legend:false},
     ],
   },
   ar2022: {

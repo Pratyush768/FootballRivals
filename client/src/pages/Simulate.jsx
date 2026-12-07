@@ -1,20 +1,18 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDraft } from '../context/DraftContext'
-import { useAuth } from '../context/AuthContext'
-import { api } from '../lib/api'
+import { simulateTournament } from '../lib/simulate'
 import Scoreboard from '../components/game/Scoreboard'
 import MatchExperience from '../components/game/MatchExperience'
+import './Auth.css'
 import './Simulate.css'
 
 export default function Simulate() {
-  const { isComplete, avgRating, dispatch, lineupPayload } = useDraft()
-  const { isAuth } = useAuth()
+  const { isComplete, avgRating, chemistry, dispatch } = useDraft()
   const [results, setResults] = useState(null)
   const [activeRound, setActiveRound]= useState(0)
   const [completedRounds, setCompletedRounds] = useState(() => new Set())
   const [simulating, setSimulating]  = useState(false)
-  const [error, setError] = useState('')
   const navigate = useNavigate()
 
   if (!isComplete) {
@@ -31,17 +29,11 @@ export default function Simulate() {
 
   async function handleSimulate() {
     setSimulating(true)
-    setError('')
-    try {
-      const response = await api.post('/match/simulate', { ...lineupPayload, tactic: 'balanced' })
-      setResults(response.roundResults)
-      setActiveRound(0)
-      setCompletedRounds(new Set())
-    } catch (err) {
-      setError(err.message || 'Could not run the simulation. Please try again.')
-    } finally {
-      setSimulating(false)
-    }
+    await new Promise(resolve => window.setTimeout(resolve, 180))
+    setResults(simulateTournament(avgRating, chemistry))
+    setActiveRound(0)
+    setCompletedRounds(new Set())
+    setSimulating(false)
   }
 
   function handleReset() {
@@ -62,8 +54,6 @@ export default function Simulate() {
           <h1 className="sim-title">Tournament Simulation</h1>
           <span className="badge badge-gold">Rating {avgRating}</span>
         </div>
-        {error && <p className="auth-error" role="alert">{error}</p>}
-
         {/* Pre-sim state */}
         {!results && (
           <div className="sim-kickoff">
@@ -133,24 +123,6 @@ export default function Simulate() {
               </div>
             )}
 
-            {/* Save-progress nudge — only shown to guests */}
-            {!isAuth && (
-              <div className="sim-save-nudge">
-                <div className="sim-save-text">
-                  <strong>Want to save this result?</strong>
-                  <span>Create a free account — it takes 30 seconds.</span>
-                </div>
-                <div className="sim-save-actions">
-                  <Link to="/register" className="btn btn-primary btn-sm">
-                    Sign up free
-                  </Link>
-                  <Link to="/login" className="btn btn-ghost btn-sm">
-                    Log in
-                  </Link>
-                </div>
-              </div>
-            )}
-
             {/* Actions */}
             <div className="sim-actions">
               <button className="btn btn-primary" onClick={handleSimulate}>
@@ -159,11 +131,6 @@ export default function Simulate() {
               <button className="btn btn-ghost" onClick={handleReset}>
                 ← Build New XI
               </button>
-              {isAuth && (
-                <Link to="/profile" className="btn btn-outline">
-                  View Profile
-                </Link>
-              )}
             </div>
           </div>
         )}

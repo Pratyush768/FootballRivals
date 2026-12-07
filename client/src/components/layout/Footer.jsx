@@ -36,10 +36,10 @@ export default function Footer() {
             <Link to="/">How it Works</Link>
           </div>
           <div className="footer-col">
-            <h4>Account</h4>
-            <Link to="/register">Sign up</Link>
-            <Link to="/login">Log in</Link>
-            <Link to="/profile">Profile</Link>
+            <h4>Play</h4>
+            <Link to="/simulate">Quick simulation</Link>
+            <Link to="/tournament">Knockout tournament</Link>
+            <Link to="/pvp">Multiplayer status</Link>
           </div>
           <div className="footer-col">
             <h4>Info</h4>

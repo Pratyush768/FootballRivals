@@ -17,7 +17,7 @@ export default function PvP() {
           <span aria-hidden="true">⚽</span>
           <h2>Multiplayer is coming soon</h2>
           <p>
-            For now, build a squad and play the solo tournament modes. Your account can save match results and progress.
+            For now, build a squad and play the solo tournament modes. The game runs in your browser with its built-in player data.
           </p>
           <Link to="/draft" className="btn btn-primary">Build a Dream XI</Link>
         </div>

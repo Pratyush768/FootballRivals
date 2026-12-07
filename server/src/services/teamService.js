@@ -1,5 +1,3 @@
-import mongoose from 'mongoose'
-import Squad from '../models/Squad.js'
 import { getSquad as getStaticSquad } from '../data/squads.js'
 
 export const FORMATION_SLOTS = {
@@ -23,11 +21,6 @@ function badRequest(message) {
 }
 
 async function loadSquad(cupId) {
-  if (mongoose.connection.readyState === 1) {
-    const squad = await Squad.findOne({ cupId }).lean()
-    if (squad) return squad
-  }
-
   const squad = getStaticSquad(cupId)
   return squad ? { cupId, ...squad } : null
 }

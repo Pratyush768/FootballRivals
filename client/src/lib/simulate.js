@@ -1,32 +1,61 @@
-// Placeholder simulation — replace runMatch() with a fetch() to your
-// real backend later. The { home, away, events } shape is the contract
-// the Simulate page relies on.
-
-const ROUNDS = ['Group Stage', 'Group Stage', 'Group Stage', 'Round of 16', 'Quarter-Final', 'Semi-Final', 'Final']
+// Browser-only simulation. No API or database is needed to play.
+const QUICK_ROUNDS = [
+  { id: 'group-1', label: 'Group Stage', stage: 'group' },
+  { id: 'group-2', label: 'Group Stage', stage: 'group' },
+  { id: 'group-3', label: 'Group Stage', stage: 'group' },
+  { id: 'r16', label: 'Round of 16', stage: 'knockout' },
+  { id: 'qf', label: 'Quarter-Final', stage: 'knockout' },
+  { id: 'sf', label: 'Semi-Final', stage: 'knockout' },
+  { id: 'final', label: 'Final', stage: 'knockout' },
+]
 
 const OPPONENTS = [
   'Germany 1974', 'Brazil 1970', 'Italy 1982', 'France 1998',
   'Argentina 2022', 'Spain 2010', 'England 1966', 'Netherlands 1974',
 ]
 
-export function simulateTournament(avgRating) {
-  return ROUNDS.map((round, i) => {
-    const opp = OPPONENTS[i % OPPONENTS.length]
-    return { round, opponent: opp, ...runMatch(avgRating) }
+export function simulateTournament(avgRating, chemistry = 0) {
+  const opponents = shuffle([...OPPONENTS])
+  return QUICK_ROUNDS.map((round, index) => {
+    const opponent = opponents[index % opponents.length]
+    const strength = Math.max(1, (avgRating + chemistry / 14 - 60) / 6)
+    const home = clamp(poissonGoals(strength * 1.1))
+    const away = clamp(poissonGoals(Math.max(0.4, 2.2 - strength)))
+    const events = makeEvents(home, away)
+    let penalties = null
+    let won = home > away
+
+    if (round.stage === 'knockout' && home === away) {
+      penalties = makePenalties()
+      won = penalties.home > penalties.away
+    }
+
+    return {
+      ...round,
+      opponent,
+      home,
+      away,
+      events,
+      penalties,
+      won,
+      result: home === away && round.stage === 'group' ? 'draw' : won ? 'win' : 'loss',
+    }
   })
 }
 
-function runMatch(avgRating) {
-  const strength = Math.max(1, (avgRating - 60) / 6)
-  const home  = clamp(poissonGoals(strength * 1.1))
-  const away  = clamp(poissonGoals(Math.max(0.4, 2.2 - strength)))
+function makeEvents(home, away) {
   const events = []
-
   for (let i = 0; i < home; i++) events.push({ minute: rnd(1, 90), side: 'home' })
   for (let i = 0; i < away; i++) events.push({ minute: rnd(1, 90), side: 'away' })
   events.sort((a, b) => a.minute - b.minute)
+  return events
+}
 
-  return { home, away, events }
+function makePenalties() {
+  const home = rnd(2, 5)
+  let away = rnd(2, 5)
+  if (home === away) away = away === 5 ? 4 : away + 1
+  return { home, away }
 }
 
 // ── Knockout Tournament (Play vs AI) ──────────────────────────────────
@@ -49,11 +78,9 @@ const AI_SQUADS = [
 
 export function simulateKnockout(avgRating, chemistry = 0) {
   const rounds = []
-  let eliminated = false
-  const opponentPool = [...AI_SQUADS].sort(() => Math.random() - 0.5) // no repeats across rounds
+  const opponentPool = shuffle([...AI_SQUADS])
 
   for (let i = 0; i < KNOCKOUT_ROUNDS.length; i++) {
-    if (eliminated) break
     const round = KNOCKOUT_ROUNDS[i]
     const opponent = opponentPool[i % opponentPool.length]
     // AI gets tougher each round
@@ -66,10 +93,7 @@ export function simulateKnockout(avgRating, chemistry = 0) {
     const home = clamp(poissonGoals(strengthYou * 1.08))
     const away = clamp(poissonGoals(strengthAI))
 
-    const events = []
-    for (let g = 0; g < home; g++) events.push({ minute: rnd(1, 90), side: 'home' })
-    for (let g = 0; g < away; g++) events.push({ minute: rnd(1, 90), side: 'away' })
-    events.sort((a, b) => a.minute - b.minute)
+    const events = makeEvents(home, away)
 
     let penalties = null
     let won = home > away
@@ -79,18 +103,26 @@ export function simulateKnockout(avgRating, chemistry = 0) {
       const winProb = 0.5 + (avgRating + chemBoost - oppRating) / 300
       const youWinPens = Math.random() < Math.max(0.25, Math.min(0.8, winProb))
       penalties = youWinPens
-        ? { home: rnd(4, 5), away: rnd(2, 4) }
-        : { home: rnd(2, 4), away: rnd(4, 5) }
+        ? { home: rnd(4, 5), away: rnd(2, 3) }
+        : { home: rnd(2, 3), away: rnd(4, 5) }
       won = youWinPens
     }
 
-    if (!won) eliminated = true
-
     rounds.push({
-      round, opponent, oppRating, home, away, events, penalties,
+      round,
+      label: round,
+      opponent,
+      oppRating,
+      home,
+      away,
+      events,
+      penalties,
+      won,
       result: won ? 'win' : 'loss',
       isFinalWin: won && round === 'Final',
     })
+
+    if (!won) break
   }
 
   const wonTournament = rounds.length === KNOCKOUT_ROUNDS.length && rounds.at(-1).result === 'win'
@@ -98,8 +130,7 @@ export function simulateKnockout(avgRating, chemistry = 0) {
 }
 
 function poissonGoals(mean) {
-  // Simple approximation: Poisson via uniform random
-  let k = 0, p = Math.random()
+  let k = 0
   const L = Math.exp(-mean)
   let prod = 1
   while (prod > L) { prod *= Math.random(); k++ }
@@ -108,3 +139,4 @@ function poissonGoals(mean) {
 
 function clamp(n) { return Math.max(0, Math.min(n, 7)) }
 function rnd(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min }
+function shuffle(values) { return values.sort(() => Math.random() - 0.5) }

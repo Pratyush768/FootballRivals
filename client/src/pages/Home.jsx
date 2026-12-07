@@ -20,7 +20,7 @@ const features = [
   { icon:'⚡', title:'Player vs Player', body:'Live head-to-head drafting is planned. The current build includes solo drafting and tournament modes.', badge:'Coming Soon' },
   { icon:'📅', title:`${squadCount} Draftable Squads`, body:`Choose from ${squadCount} complete historic squads with ${playerCount} player records.`, badge:'Historical' },
   { icon:'🤖', title:'AI Draft Assistant', body:'An intelligent suggestion engine watches your formation and recommends the statistically strongest pick.', badge:'Smart' },
-  { icon:'🎖️', title:'Trophy Cabinet', body:'Unlock badges — Perfect Run, Penalty Hero, Legend Stack — and track your career stats on your profile.', badge:'Progression' },
+  { icon:'🎖️', title:'No account needed', body:'Draft and simulate directly in your browser. Your lineup is saved on this device.', badge:'Instant play' },
 ]
 
 const modes = [
@@ -79,9 +79,6 @@ function HeroSection() {
           <div className="hero-actions">
             <Link to="/draft" className="btn btn-primary btn-lg">
               Kick Off <span aria-hidden="true">→</span>
-            </Link>
-            <Link to="/login" className="btn btn-ghost btn-lg">
-              Save your career
             </Link>
           </div>
 

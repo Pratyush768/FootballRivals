@@ -6,7 +6,6 @@
     "dev:client": "npm --prefix client run dev",
     "dev:server": "npm --prefix server run dev",
     "build": "npm --prefix client run build",
-    "test": "npm --prefix server test",
-    "seed:squads": "npm --prefix server run seed:squads"
+    "test": "npm --prefix server test"
   }
 }

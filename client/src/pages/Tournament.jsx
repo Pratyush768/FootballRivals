@@ -1,8 +1,7 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useDraft } from '../context/DraftContext'
-import { useAuth } from '../context/AuthContext'
-import { api } from '../lib/api'
+import { simulateKnockout } from '../lib/simulate'
 import Scoreboard from '../components/game/Scoreboard'
 import MatchExperience from '../components/game/MatchExperience'
 import { KNOCKOUT_ROUNDS } from '../lib/simulate'
@@ -10,13 +9,11 @@ import './Simulate.css'
 import './Tournament.css'
 
 export default function Tournament() {
-  const { isComplete, avgRating, chemistry, chemistryTier, dispatch, lineupPayload } = useDraft()
-  const { isAuth } = useAuth()
+  const { isComplete, avgRating, chemistry, chemistryTier, dispatch } = useDraft()
   const [data, setData]           = useState(null)
   const [roundIdx, setRoundIdx]   = useState(0)       // which round is currently revealed
   const [completedRounds, setCompletedRounds] = useState(() => new Set())
   const [running, setRunning]     = useState(false)
-  const [error, setError] = useState('')
   const navigate = useNavigate()
 
   if (!isComplete) {
@@ -34,17 +31,11 @@ export default function Tournament() {
 
   async function handleStart() {
     setRunning(true)
-    setError('')
-    try {
-      const result = await api.post('/match/knockout', { ...lineupPayload, tactic: 'balanced' })
-      setData(result)
-      setRoundIdx(0)
-      setCompletedRounds(new Set())
-    } catch (err) {
-      setError(err.message || 'Could not start the tournament. Please try again.')
-    } finally {
-      setRunning(false)
-    }
+    await new Promise(resolve => window.setTimeout(resolve, 180))
+    setData(simulateKnockout(avgRating, chemistry))
+    setRoundIdx(0)
+    setCompletedRounds(new Set())
+    setRunning(false)
   }
 
   function handleContinue() {
@@ -83,8 +74,6 @@ export default function Tournament() {
             <span className="badge badge-green">🔗 {chemistry}% · {chemistryTier}</span>
           </div>
         </div>
-
-        {error && <p className="auth-error" role="alert">{error}</p>}
 
         {/* Bracket progress rail */}
         <div className="bracket-rail">
@@ -153,7 +142,6 @@ export default function Tournament() {
                 <>
                   <button className="btn btn-primary" onClick={handleReset}>🔄 Play Again</button>
                   <button className="btn btn-ghost" onClick={handleNewXI}>← Build New XI</button>
-                  {isAuth && <Link to="/profile" className="btn btn-outline">View Trophies</Link>}
                 </>
               )}
             </div>
