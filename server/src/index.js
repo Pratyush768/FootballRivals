@@ -21,11 +21,15 @@ const io = new Server(server, {
 registerSocketEvents(io)
 
 // ── Start ──────────────────────────────────────────
-connectDB().then(() => {
-  server.listen(PORT, () => {
-    console.log(`🚀  Server running on http://localhost:${PORT}`)
-    console.log(`🌍  Environment: ${process.env.NODE_ENV || 'development'}`)
-  })
+// Listen before connecting to MongoDB so a slow database cannot keep the
+// HTTP server, including /health and fallback routes, offline.
+server.listen(PORT, () => {
+  console.log(`🚀  Server running on http://localhost:${PORT}`)
+  console.log(`🌍  Environment: ${process.env.NODE_ENV || 'development'}`)
+})
+
+connectDB().catch((err) => {
+  console.error(`Database initialization failed: ${err.message}`)
 })
 
 server.on('error', (err) => {
